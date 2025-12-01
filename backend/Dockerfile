@@ -1,7 +1,4 @@
-FROM node:18-alpine
-
-# Installer OpenSSL pour Prisma
-RUN apk add --no-cache openssl1.1-compat
+FROM node:18
 
 WORKDIR /app
 
