@@ -39,8 +39,8 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
   // Position par défaut (Paris) si géolocalisation échoue
   const defaultCenter: [number, number] = [48.8566, 2.3522]
   
-  // Fonction pour obtenir la position de l'utilisateur
-  const getCurrentLocation = useCallback(() => {
+  // Fonction pour obtenir la position de l'utilisateur avec fallback
+  const getCurrentLocation = useCallback((useHighAccuracy = true) => {
     if (!('geolocation' in navigator)) {
       setLocationError('La géolocalisation n\'est pas supportée par votre navigateur')
       setUserLocation(initialCenter || defaultCenter)
@@ -61,6 +61,14 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
       },
       (error) => {
         console.error('Erreur de géolocalisation:', error)
+        
+        // Si erreur avec haute précision, essayer sans haute précision
+        if (useHighAccuracy && (error.code === error.POSITION_UNAVAILABLE || error.code === error.TIMEOUT)) {
+          console.log('Tentative avec géolocalisation moins précise...')
+          getCurrentLocation(false)
+          return
+        }
+        
         let errorMessage = 'Impossible de récupérer votre position'
         
         // Gérer les différents codes d'erreur
@@ -84,9 +92,9 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
         setLocationLoading(false)
       },
       {
-        enableHighAccuracy: true,
-        timeout: 10000, // Augmenté à 10 secondes
-        maximumAge: 300000, // Accepter une position de moins de 5 minutes
+        enableHighAccuracy: useHighAccuracy,
+        timeout: useHighAccuracy ? 10000 : 15000, // Plus de temps si moins précis
+        maximumAge: useHighAccuracy ? 300000 : 600000, // Accepter une position plus ancienne si moins précis
       }
     )
   }, [initialCenter])
