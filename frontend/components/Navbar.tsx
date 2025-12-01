@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter, usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { User, UserRole } from '@/lib/types'
 import Link from 'next/link'
 
@@ -10,6 +10,8 @@ export default function Navbar() {
   const pathname = usePathname()
   const [user, setUser] = useState<User | null>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const userMenuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const userStr = localStorage.getItem('user')
@@ -17,6 +19,23 @@ export default function Navbar() {
       setUser(JSON.parse(userStr))
     }
   }, [])
+
+  // Fermer le menu utilisateur si on clique en dehors
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+        setUserMenuOpen(false)
+      }
+    }
+
+    if (userMenuOpen) {
+      document.addEventListener('mousedown', handleClickOutside)
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [userMenuOpen])
 
   const handleLogout = () => {
     localStorage.removeItem('accessToken')
@@ -117,27 +136,57 @@ export default function Navbar() {
           </div>
 
           {/* User menu desktop */}
-          <div className="hidden md:flex md:items-center md:space-x-4">
+          <div className="hidden md:flex md:items-center">
             {user ? (
-              <>
-                <div className="flex items-center space-x-3 px-4 py-2 bg-gray-50 rounded-lg">
+              <div className="relative" ref={userMenuRef}>
+                <button
+                  onClick={() => setUserMenuOpen(!userMenuOpen)}
+                  className="flex items-center space-x-3 px-4 py-2 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                >
                   <div className="w-8 h-8 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center">
                     <span className="text-white text-sm font-semibold">
                       {user.firstName[0]}{user.lastName[0]}
                     </span>
                   </div>
-                  <div className="hidden lg:block">
+                  <div className="hidden lg:block text-left">
                     <p className="text-sm font-medium text-gray-900">{user.firstName} {user.lastName}</p>
                     <p className="text-xs text-gray-500 capitalize">{user.role.toLowerCase()}</p>
                   </div>
-                </div>
-                <button
-                  onClick={handleLogout}
-                  className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-sm font-medium transition-colors duration-200"
-                >
-                  Déconnexion
+                  <svg
+                    className={`w-5 h-5 text-gray-500 transition-transform duration-200 ${userMenuOpen ? 'rotate-180' : ''}`}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
                 </button>
-              </>
+
+                {/* Menu déroulant */}
+                {userMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none z-50 animate-fadeIn">
+                    <div className="py-1">
+                      <div className="px-4 py-3 border-b border-gray-200">
+                        <p className="text-sm font-medium text-gray-900">{user.firstName} {user.lastName}</p>
+                        <p className="text-xs text-gray-500 mt-1">{user.email}</p>
+                        <p className="text-xs text-gray-500 capitalize mt-1">{user.role.toLowerCase()}</p>
+                      </div>
+                      <button
+                        onClick={() => {
+                          handleLogout()
+                          setUserMenuOpen(false)
+                        }}
+                        className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors duration-200 flex items-center space-x-2"
+                      >
+                        <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                        <span>Déconnexion</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             ) : (
               <Link
                 href="/login"
@@ -226,16 +275,20 @@ export default function Navbar() {
                 <div className="border-t border-gray-200 my-2"></div>
                 <div className="px-3 py-2">
                   <p className="text-sm font-medium text-gray-900">{user.firstName} {user.lastName}</p>
-                  <p className="text-xs text-gray-500 capitalize">{user.role.toLowerCase()}</p>
+                  <p className="text-xs text-gray-500 mt-1">{user.email}</p>
+                  <p className="text-xs text-gray-500 capitalize mt-1">{user.role.toLowerCase()}</p>
                 </div>
                 <button
                   onClick={() => {
                     handleLogout()
                     setMobileMenuOpen(false)
                   }}
-                  className="block w-full text-left px-3 py-2 rounded-lg text-base font-medium text-gray-700 hover:bg-gray-50"
+                  className="block w-full text-left px-3 py-2 rounded-lg text-base font-medium text-gray-700 hover:bg-gray-50 flex items-center space-x-2"
                 >
-                  Déconnexion
+                  <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                  </svg>
+                  <span>Déconnexion</span>
                 </button>
               </>
             )}
