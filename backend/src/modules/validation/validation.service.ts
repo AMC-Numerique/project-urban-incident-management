@@ -2,7 +2,10 @@ import { PrismaClient, ValidationType, IncidentStatus } from '@prisma/client';
 import { z } from 'zod';
 import { NotFoundError, ValidationError, ForbiddenError } from '../../shared/errors';
 import logger from '../../shared/logger';
-import prisma from '../../shared/prisma';
+import prismaClient from '../../shared/prisma';
+
+// Alias pour éviter les problèmes d'import
+const prisma = prismaClient;
 
 /**
  * Schémas de validation Zod pour les validations communautaires
@@ -330,6 +333,12 @@ class ValidationService {
       return null;
     }
 
+    // Vérifier que prisma est bien défini
+    if (!prisma) {
+      logger.error('Prisma client is undefined in getUserValidation');
+      throw new Error('Prisma client non initialisé');
+    }
+
     // Construire les conditions OR en filtrant les valeurs vides
     const orConditions = [];
     if (userId) {
@@ -339,10 +348,15 @@ class ValidationService {
       orConditions.push({ anonymousToken });
     }
 
+    // Si aucune condition, retourner null
+    if (orConditions.length === 0) {
+      return null;
+    }
+
     const validation = await prisma.incidentValidation.findFirst({
       where: {
         incidentId,
-        OR: orConditions.length > 0 ? orConditions : undefined,
+        OR: orConditions,
       },
     });
 
