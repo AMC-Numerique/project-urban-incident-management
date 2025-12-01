@@ -77,7 +77,7 @@ export default function IncidentsPage() {
             </div>
             <Link
               href="/incidents/new"
-              className="mt-4 sm:mt-0 inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors duration-200"
+              className="mt-4 sm:mt-0 inline-flex items-center px-4 py-2 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-lg hover:shadow-glow hover:from-primary-700 hover:to-primary-800 transition-all duration-300 transform hover:scale-105"
             >
               <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -169,7 +169,7 @@ export default function IncidentsPage() {
             <p className="text-gray-600 mb-6">Essayez de modifier vos filtres de recherche</p>
             <Link
               href="/incidents/new"
-              className="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
+              className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-lg hover:shadow-glow hover:from-primary-700 hover:to-primary-800 transition-all duration-300 transform hover:scale-105"
             >
               Créer le premier incident
             </Link>
@@ -181,7 +181,7 @@ export default function IncidentsPage() {
                 <Link
                   key={incident.id}
                   href={`/incidents/${incident.id}`}
-                  className="bg-white rounded-xl shadow-soft p-6 border border-gray-100 hover:shadow-lg transition-all duration-200 transform hover:scale-[1.02] animate-fadeIn"
+                  className="bg-white rounded-xl shadow-soft p-6 border border-gray-100 hover:shadow-glow transition-all duration-300 transform hover:scale-[1.02] animate-fadeIn group"
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center space-x-2">

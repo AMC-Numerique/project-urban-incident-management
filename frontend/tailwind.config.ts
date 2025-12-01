@@ -10,16 +10,16 @@ const config: Config = {
     extend: {
       colors: {
         primary: {
-          50: '#f0f9ff',
-          100: '#e0f2fe',
-          200: '#bae6fd',
-          300: '#7dd3fc',
-          400: '#38bdf8',
-          500: '#0ea5e9',
-          600: '#0284c7',
-          700: '#0369a1',
-          800: '#075985',
-          900: '#0c4a6e',
+          50: '#faf5f9',
+          100: '#f5ebf3',
+          200: '#ebd7e7',
+          300: '#d6afcf',
+          400: '#c287b7',
+          500: '#822B76',
+          600: '#6b2461',
+          700: '#541d4c',
+          800: '#3d1637',
+          900: '#260f22',
         },
         success: {
           50: '#f0fdf4',
@@ -60,7 +60,8 @@ const config: Config = {
       },
       boxShadow: {
         'soft': '0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04)',
-        'glow': '0 0 20px rgba(14, 165, 233, 0.3)',
+        'glow': '0 0 20px rgba(130, 43, 118, 0.3)',
+        'glow-lg': '0 0 30px rgba(130, 43, 118, 0.4)',
       },
       animation: {
         'fade-in': 'fadeIn 0.3s ease-out',

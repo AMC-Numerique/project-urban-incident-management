@@ -39,11 +39,27 @@ export default function Navbar() {
           {/* Logo et navigation desktop */}
           <div className="flex">
             <div className="flex-shrink-0 flex items-center">
-              <Link href="/" className="flex items-center space-x-2">
-                <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-700 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">🏙️</span>
+              <Link href="/" className="flex items-center space-x-3 group">
+                {/* Logo - avec fallback si le fichier n'existe pas */}
+                <div className="relative w-10 h-10 flex items-center justify-center">
+                  <img
+                    src="/logo.png"
+                    alt="Logo"
+                    className="w-full h-full object-contain"
+                    onError={(e) => {
+                      // Fallback si le logo n'existe pas
+                      const target = e.target as HTMLImageElement
+                      target.style.display = 'none'
+                      if (target.nextElementSibling) {
+                        (target.nextElementSibling as HTMLElement).style.display = 'flex'
+                      }
+                    }}
+                  />
+                  <div className="w-10 h-10 bg-gradient-to-br from-primary-500 to-primary-700 rounded-lg flex items-center justify-center shadow-lg group-hover:shadow-glow transition-shadow duration-300 hidden">
+                    <span className="text-white font-bold text-lg">🏙️</span>
+                  </div>
                 </div>
-                <span className="text-xl font-bold bg-gradient-to-r from-primary-600 to-primary-800 bg-clip-text text-transparent">
+                <span className="text-xl font-bold bg-gradient-to-r from-primary-600 to-primary-800 bg-clip-text text-transparent group-hover:from-primary-500 group-hover:to-primary-700 transition-all duration-300">
                   Incidents Urbains
                 </span>
               </Link>

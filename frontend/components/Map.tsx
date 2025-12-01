@@ -143,12 +143,12 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
             className: 'user-location-marker',
             html: `
               <div style="
-                background-color: #0ea5e9;
+                background-color: #822B76;
                 width: 20px;
                 height: 20px;
                 border-radius: 50%;
                 border: 4px solid white;
-                box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+                box-shadow: 0 2px 8px rgba(130, 43, 118, 0.4);
               "></div>
             `,
             iconSize: [20, 20],

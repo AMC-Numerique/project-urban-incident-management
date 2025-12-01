@@ -45,11 +45,25 @@ export default function LoginPage() {
         {/* Header */}
         <div className="text-center">
           <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 bg-gradient-to-br from-primary-500 to-primary-700 rounded-2xl flex items-center justify-center shadow-lg">
-              <span className="text-3xl">🏙️</span>
+            <div className="relative w-20 h-20 flex items-center justify-center">
+              <img
+                src="/logo.png"
+                alt="Logo"
+                className="w-full h-full object-contain"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement
+                  target.style.display = 'none'
+                  if (target.nextElementSibling) {
+                    (target.nextElementSibling as HTMLElement).style.display = 'flex'
+                  }
+                }}
+              />
+              <div className="w-20 h-20 bg-gradient-to-br from-primary-500 to-primary-700 rounded-2xl flex items-center justify-center shadow-glow hidden">
+                <span className="text-4xl">🏙️</span>
+              </div>
             </div>
           </div>
-          <h2 className="text-3xl font-extrabold text-gray-900">
+          <h2 className="text-3xl font-extrabold bg-gradient-to-r from-primary-600 to-primary-800 bg-clip-text text-transparent">
             Connexion
           </h2>
           <p className="mt-2 text-sm text-gray-600">
@@ -58,7 +72,7 @@ export default function LoginPage() {
         </div>
 
         {/* Formulaire */}
-        <div className="bg-white rounded-2xl shadow-soft p-8 border border-gray-100">
+        <div className="bg-white rounded-2xl shadow-soft p-8 border border-gray-100 hover:shadow-glow transition-shadow duration-300">
           <form className="space-y-6" onSubmit={handleSubmit}>
             {error && (
               <div className="bg-danger-50 border-l-4 border-danger-500 text-danger-700 p-4 rounded-lg animate-fadeIn">
