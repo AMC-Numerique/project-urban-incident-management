@@ -63,16 +63,19 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
         console.error('Erreur de géolocalisation:', error)
         let errorMessage = 'Impossible de récupérer votre position'
         
+        // Gérer les différents codes d'erreur
         switch (error.code) {
           case error.PERMISSION_DENIED:
-            errorMessage = 'Permission de géolocalisation refusée. Veuillez autoriser l\'accès à votre position.'
+            errorMessage = 'Permission de géolocalisation refusée. Veuillez autoriser l\'accès à votre position dans les paramètres de votre navigateur.'
             break
           case error.POSITION_UNAVAILABLE:
-            errorMessage = 'Position indisponible. Vérifiez votre connexion GPS.'
+            errorMessage = 'Position indisponible. Vérifiez que votre GPS est activé et que vous avez une bonne connexion réseau. La carte affiche Paris par défaut.'
             break
           case error.TIMEOUT:
-            errorMessage = 'Délai d\'attente dépassé. Réessayez.'
+            errorMessage = 'Délai d\'attente dépassé. Vérifiez votre connexion et réessayez.'
             break
+          default:
+            errorMessage = `Erreur de géolocalisation (code ${error.code}). La carte affiche Paris par défaut.`
         }
         
         setLocationError(errorMessage)
@@ -170,7 +173,7 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
       
       {/* Bouton pour réessayer la géolocalisation */}
       {locationError && (
-        <div className="absolute top-4 right-4 z-[1000] bg-white rounded-lg shadow-lg p-4 max-w-sm">
+        <div className="absolute top-4 right-4 z-[1000] bg-white rounded-lg shadow-lg p-4 max-w-sm animate-fadeIn">
           <div className="flex items-start space-x-3">
             <div className="flex-shrink-0">
               <svg className="w-5 h-5 text-warning-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -180,12 +183,23 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
             <div className="flex-1">
               <p className="text-sm font-medium text-gray-900 mb-1">Géolocalisation</p>
               <p className="text-xs text-gray-600 mb-3">{locationError}</p>
-              <button
-                onClick={getCurrentLocation}
-                className="w-full px-3 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-lg transition-colors duration-200"
-              >
-                Réessayer
-              </button>
+              <div className="flex space-x-2">
+                <button
+                  onClick={getCurrentLocation}
+                  className="flex-1 px-3 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-lg transition-colors duration-200"
+                >
+                  Réessayer
+                </button>
+                <button
+                  onClick={() => setLocationError(null)}
+                  className="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-lg transition-colors duration-200"
+                  title="Fermer"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
         </div>
