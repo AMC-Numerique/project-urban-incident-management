@@ -81,6 +81,10 @@ class IncidentService {
    * Ce système permet de créer des incidents sans authentification.
    * Un utilisateur système spécial est utilisé pour représenter les utilisateurs anonymes.
    * L'identification se fait via le champ anonymousToken de l'incident.
+   * 
+   * Note: L'utilisateur système utilise un email spécial qui ne peut pas être utilisé
+   * par de vrais utilisateurs. Le mot de passe est factice et n'est jamais utilisé
+   * pour l'authentification.
    */
   private async getOrCreateAnonymousUser() {
     const ANONYMOUS_USER_EMAIL = 'anonymous@system.local';
@@ -93,7 +97,7 @@ class IncidentService {
       anonymousUser = await prisma.user.create({
         data: {
           email: ANONYMOUS_USER_EMAIL,
-          password: 'ANONYMOUS_SYSTEM_USER', // Mot de passe factice, jamais utilisé
+          password: 'ANONYMOUS_SYSTEM_USER_PASSWORD_NEVER_USED', // Mot de passe factice, jamais utilisé pour l'authentification
           firstName: 'Utilisateur',
           lastName: 'Anonyme',
           role: UserRole.CITIZEN,

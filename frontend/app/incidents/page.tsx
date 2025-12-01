@@ -33,13 +33,8 @@ export default function IncidentsPage() {
   const [page, setPage] = useState(1)
   const limit = 20
 
-  // Vérifier l'authentification
-  useEffect(() => {
-    const token = localStorage.getItem('accessToken')
-    if (!token) {
-      router.push('/login')
-    }
-  }, [router])
+  // L'authentification n'est plus obligatoire
+  // Les utilisateurs peuvent consulter leurs incidents via token anonyme
 
   // Récupérer les incidents
   const { data: incidentsData, isLoading } = useQuery({

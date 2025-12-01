@@ -24,13 +24,8 @@ export default function MapPage() {
   const [selectedIncident, setSelectedIncident] = useState<Incident | null>(null)
   const [showList, setShowList] = useState(false)
 
-  // Vérifier l'authentification
-  useEffect(() => {
-    const token = localStorage.getItem('accessToken')
-    if (!token) {
-      router.push('/login')
-    }
-  }, [router])
+  // L'authentification n'est plus obligatoire
+  // Les utilisateurs peuvent consulter la carte sans compte
 
   // Récupérer tous les incidents
   const { data: incidentsData, isLoading } = useQuery({
