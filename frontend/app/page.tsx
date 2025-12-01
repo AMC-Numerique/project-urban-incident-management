@@ -584,8 +584,18 @@ export default function LandingPage() {
               </p>
             </div>
           </div>
-          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400 text-sm">
-            <p>© 2024 Plateforme de Gestion d'Incidents Urbains. Tous droits réservés.</p>
+          <div className="border-t border-gray-800 mt-8 pt-8 text-center space-y-4">
+            <p className="text-gray-400 text-sm">
+              Développé par <span className="text-white font-semibold">Teddy Establet</span>
+            </p>
+            <a
+              href="https://www.amcnumerique.fr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
+            >
+              AMC Numérique
+            </a>
           </div>
         </div>
       </footer>
