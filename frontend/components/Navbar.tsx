@@ -41,7 +41,7 @@ export default function Navbar() {
             <div className="flex-shrink-0 flex items-center">
               <Link href="/" className="flex items-center space-x-3 group">
                 {/* Logo - avec fallback si le fichier n'existe pas */}
-                <div className="relative w-10 h-10 flex items-center justify-center">
+                <div className="relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center">
                   <img
                     src="/logo.png"
                     alt="Logo"
@@ -55,13 +55,10 @@ export default function Navbar() {
                       }
                     }}
                   />
-                  <div className="w-10 h-10 bg-gradient-to-br from-primary-500 to-primary-700 rounded-lg flex items-center justify-center shadow-lg group-hover:shadow-glow transition-shadow duration-300 hidden">
-                    <span className="text-white font-bold text-lg">🏙️</span>
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-primary-500 to-primary-700 rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-glow transition-shadow duration-300 hidden">
+                    <span className="text-white font-bold text-2xl sm:text-3xl">🏙️</span>
                   </div>
                 </div>
-                <span className="text-xl font-bold bg-gradient-to-r from-primary-600 to-primary-800 bg-clip-text text-transparent group-hover:from-primary-500 group-hover:to-primary-700 transition-all duration-300">
-                  Incidents Urbains
-                </span>
               </Link>
             </div>
             <div className="hidden md:ml-8 md:flex md:space-x-1">

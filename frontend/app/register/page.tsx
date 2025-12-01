@@ -45,7 +45,7 @@ export default function RegisterPage() {
         {/* Header */}
         <div className="text-center">
           <div className="flex justify-center mb-4">
-            <div className="relative w-20 h-20 flex items-center justify-center">
+            <div className="relative w-32 h-32 sm:w-40 sm:h-40 flex items-center justify-center">
               <img
                 src="/logo.png"
                 alt="Logo"
@@ -58,8 +58,8 @@ export default function RegisterPage() {
                   }
                 }}
               />
-              <div className="w-20 h-20 bg-gradient-to-br from-primary-500 to-primary-700 rounded-2xl flex items-center justify-center shadow-glow hidden">
-                <span className="text-4xl">🏙️</span>
+              <div className="w-32 h-32 sm:w-40 sm:h-40 bg-gradient-to-br from-primary-500 to-primary-700 rounded-2xl flex items-center justify-center shadow-glow hidden">
+                <span className="text-5xl sm:text-6xl">🏙️</span>
               </div>
             </div>
           </div>
