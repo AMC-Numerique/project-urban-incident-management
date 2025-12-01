@@ -297,7 +297,8 @@ export default function IncidentDetailPage() {
           </div>
         )}
       </div>
-    </div>
+      </div>
+    </>
   )
 }
 
