@@ -8,15 +8,24 @@ import incidentService, {
 } from './incident.service';
 import { AuthRequest } from '../../shared/middleware/auth';
 import { IncidentStatus, IncidentType } from '@prisma/client';
+import { UnauthorizedError, ValidationError } from '../../shared/errors';
 
 class IncidentController {
   /**
    * POST /incidents
    * Créer un nouvel incident
+   * 
+   * Supporte deux modes :
+   * 1. Utilisateur authentifié : utilise req.userId
+   * 2. Utilisateur anonyme : utilise req.anonymousToken
    */
   create = asyncHandler(async (req: AuthRequest, res: Response) => {
     const data = req.body as CreateIncidentInput;
-    const incident = await incidentService.create(data, req.userId!);
+    const incident = await incidentService.create(
+      data,
+      req.userId,
+      req.anonymousToken
+    );
 
     res.status(201).json({
       success: true,
@@ -27,6 +36,8 @@ class IncidentController {
   /**
    * GET /incidents
    * Rechercher et filtrer les incidents
+   * 
+   * Supporte la recherche par token anonyme pour les utilisateurs non authentifiés.
    */
   search = asyncHandler(async (req: AuthRequest, res: Response) => {
     const page = parseInt(req.query.page as string) || 1;
@@ -37,6 +48,7 @@ class IncidentController {
       type: req.query.type as IncidentType | undefined,
       assignedToId: req.query.assignedToId as string | undefined,
       createdById: req.query.createdById as string | undefined,
+      anonymousToken: req.query.anonymousToken as string | undefined,
       search: req.query.search as string | undefined,
       minLat: req.query.minLat ? parseFloat(req.query.minLat as string) : undefined,
       maxLat: req.query.maxLat ? parseFloat(req.query.maxLat as string) : undefined,
@@ -49,7 +61,8 @@ class IncidentController {
       limit,
       filters,
       req.userRole,
-      req.userId
+      req.userId,
+      req.anonymousToken
     );
 
     res.json({
@@ -61,10 +74,17 @@ class IncidentController {
   /**
    * GET /incidents/:id
    * Récupérer un incident par ID
+   * 
+   * Supporte la récupération par token anonyme pour les utilisateurs non authentifiés.
    */
   findById = asyncHandler(async (req: AuthRequest, res: Response) => {
     const { id } = req.params;
-    const incident = await incidentService.findById(id, req.userRole, req.userId);
+    const incident = await incidentService.findById(
+      id,
+      req.userRole,
+      req.userId,
+      req.anonymousToken
+    );
 
     res.json({
       success: true,
@@ -75,11 +95,19 @@ class IncidentController {
   /**
    * PUT /incidents/:id
    * Mettre à jour un incident
+   * 
+   * Supporte la mise à jour par token anonyme pour les utilisateurs non authentifiés.
    */
   update = asyncHandler(async (req: AuthRequest, res: Response) => {
     const { id } = req.params;
     const data = req.body as UpdateIncidentInput;
-    const incident = await incidentService.update(id, data, req.userId!, req.userRole!);
+    const incident = await incidentService.update(
+      id,
+      data,
+      req.userId,
+      req.userRole,
+      req.anonymousToken
+    );
 
     res.json({
       success: true,
@@ -125,6 +153,35 @@ class IncidentController {
   delete = asyncHandler(async (req: AuthRequest, res: Response) => {
     const { id } = req.params;
     const result = await incidentService.delete(id, req.userId!, req.userRole!);
+
+    res.json({
+      success: true,
+      data: result,
+    });
+  });
+
+  /**
+   * POST /incidents/link-anonymous
+   * Lier les incidents anonymes à un compte utilisateur
+   * 
+   * Permet de transférer tous les incidents créés avec un token anonyme
+   * vers le compte utilisateur authentifié. Nécessite une authentification JWT.
+   */
+  linkAnonymous = asyncHandler(async (req: AuthRequest, res: Response) => {
+    if (!req.userId) {
+      throw new UnauthorizedError('Authentification requise');
+    }
+
+    const { anonymousToken } = req.body;
+
+    if (!anonymousToken || typeof anonymousToken !== 'string') {
+      throw new ValidationError('Token anonyme requis');
+    }
+
+    const result = await incidentService.linkAnonymousIncidents(
+      anonymousToken,
+      req.userId
+    );
 
     res.json({
       success: true,

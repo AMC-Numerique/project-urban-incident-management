@@ -1,19 +1,21 @@
 import { Router } from 'express';
 import incidentController from './incident.controller';
 import { authenticate, requireRole } from '../../shared/middleware/auth';
+import { optionalAuth } from '../../shared/middleware/anonymousAuth';
 import { UserRole } from '@prisma/client';
 import { audit } from '../../shared/middleware/audit';
 
 const router = Router();
 
-// Toutes les routes nécessitent une authentification
-router.use(authenticate);
+// Routes avec authentification optionnelle (JWT ou token anonyme)
+// Permet aux utilisateurs non authentifiés de créer et consulter leurs incidents
+router.post('/', optionalAuth, incidentController.create);
+router.get('/', optionalAuth, incidentController.search);
+router.get('/:id', optionalAuth, incidentController.findById);
+router.put('/:id', optionalAuth, incidentController.update);
 
-// Routes publiques (authentifiées)
-router.post('/', incidentController.create);
-router.get('/', incidentController.search);
-router.get('/:id', incidentController.findById);
-router.put('/:id', incidentController.update);
+// Route pour lier les incidents anonymes à un compte (nécessite authentification JWT)
+router.post('/link-anonymous', authenticate, incidentController.linkAnonymous);
 
 // Routes pour agents et admins
 router.post(

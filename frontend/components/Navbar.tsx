@@ -55,9 +55,6 @@ export default function Navbar() {
                       }
                     }}
                   />
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-primary-500 to-primary-700 rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-glow transition-shadow duration-300 hidden">
-                    <span className="text-white font-bold text-2xl sm:text-3xl">🏙️</span>
-                  </div>
                 </div>
               </Link>
             </div>

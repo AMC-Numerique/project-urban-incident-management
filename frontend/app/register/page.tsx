@@ -30,6 +30,18 @@ export default function RegisterPage() {
       localStorage.setItem('refreshToken', refreshToken)
       localStorage.setItem('user', JSON.stringify(user))
 
+      // Lier les incidents anonymes au compte si un token anonyme existe
+      const { linkAnonymousIncidents } = await import('@/lib/linkAnonymousIncidents')
+      try {
+        const linkResult = await linkAnonymousIncidents()
+        if (linkResult.linkedCount > 0) {
+          console.log(`${linkResult.linkedCount} incident(s) lié(s) à votre compte`)
+        }
+      } catch (error) {
+        // Ne pas bloquer l'inscription si la liaison échoue
+        console.error('Erreur lors de la liaison des incidents:', error)
+      }
+
       // Rediriger
       router.push('/map')
     } catch (err: any) {

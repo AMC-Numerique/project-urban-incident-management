@@ -7,6 +7,7 @@ import { UserRole } from '@prisma/client';
 export interface AuthRequest extends Request {
   userId?: string;
   userRole?: UserRole;
+  anonymousToken?: string;
 }
 
 /**

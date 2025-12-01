@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { getAnonymousToken } from './anonymousToken';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
 
@@ -10,13 +11,21 @@ const api = axios.create({
   },
 });
 
-// Intercepteur pour ajouter le token JWT
+// Intercepteur pour ajouter le token JWT ou le token anonyme
+// Priorité au token JWT si présent, sinon utilisation du token anonyme
 api.interceptors.request.use(
   (config) => {
     if (typeof window !== 'undefined') {
       const token = localStorage.getItem('accessToken');
       if (token) {
+        // Utilisateur authentifié : utiliser le token JWT
         config.headers.Authorization = `Bearer ${token}`;
+      } else {
+        // Utilisateur non authentifié : utiliser le token anonyme
+        const anonymousToken = getAnonymousToken();
+        if (anonymousToken) {
+          config.headers['X-Anonymous-Token'] = anonymousToken;
+        }
       }
     }
     return config;

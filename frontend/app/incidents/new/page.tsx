@@ -30,13 +30,8 @@ export default function NewIncidentPage() {
   const [locationError, setLocationError] = useState('')
   const [locationLoading, setLocationLoading] = useState(true)
 
-  // Vérifier l'authentification
-  useEffect(() => {
-    const token = localStorage.getItem('accessToken')
-    if (!token) {
-      router.push('/login')
-    }
-  }, [router])
+  // L'authentification n'est plus obligatoire
+  // Les utilisateurs peuvent créer des incidents sans compte
 
   // Obtenir la géolocalisation
   useEffect(() => {

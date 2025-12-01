@@ -71,6 +71,11 @@ model Incident {
   assignedToId String?
   assignedTo   User?  @relation("AssignedTo", fields: [assignedToId], references: [id])
 
+  // Token anonyme pour les utilisateurs non authentifiés
+  // Permet d'identifier les incidents créés sans compte utilisateur
+  // Format: UUID v4 généré côté client et stocké dans localStorage
+  anonymousToken String?     @unique
+
   comments Comment[]
   statusHistory StatusHistory[]
 
@@ -78,6 +83,7 @@ model Incident {
   @@index([type])
   @@index([createdAt])
   @@index([latitude, longitude])
+  @@index([anonymousToken])
   @@map("incidents")
 }
 

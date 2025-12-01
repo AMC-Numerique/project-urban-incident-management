@@ -44,6 +44,7 @@ interface SearchFilters {
   type?: IncidentType;
   assignedToId?: string;
   createdById?: string;
+  anonymousToken?: string;
   search?: string;
   minLat?: number;
   maxLat?: number;
@@ -75,19 +76,78 @@ class IncidentService {
   }
 
   /**
-   * Créer un nouvel incident
+   * Obtenir ou créer un utilisateur système pour les incidents anonymes
+   * 
+   * Ce système permet de créer des incidents sans authentification.
+   * Un utilisateur système spécial est utilisé pour représenter les utilisateurs anonymes.
+   * L'identification se fait via le champ anonymousToken de l'incident.
    */
-  async create(data: CreateIncidentInput, createdById: string) {
+  private async getOrCreateAnonymousUser() {
+    const ANONYMOUS_USER_EMAIL = 'anonymous@system.local';
+    
+    let anonymousUser = await prisma.user.findUnique({
+      where: { email: ANONYMOUS_USER_EMAIL },
+    });
+
+    if (!anonymousUser) {
+      anonymousUser = await prisma.user.create({
+        data: {
+          email: ANONYMOUS_USER_EMAIL,
+          password: 'ANONYMOUS_SYSTEM_USER', // Mot de passe factice, jamais utilisé
+          firstName: 'Utilisateur',
+          lastName: 'Anonyme',
+          role: UserRole.CITIZEN,
+        },
+      });
+      logger.info('Utilisateur système anonyme créé');
+    }
+
+    return anonymousUser;
+  }
+
+  /**
+   * Créer un nouvel incident
+   * 
+   * Supporte deux modes :
+   * 1. Utilisateur authentifié : createdById est l'ID de l'utilisateur connecté
+   * 2. Utilisateur anonyme : createdById est l'ID de l'utilisateur système, anonymousToken identifie l'utilisateur
+   * 
+   * @param data - Données de l'incident
+   * @param createdById - ID de l'utilisateur créateur (optionnel si anonymousToken fourni)
+   * @param anonymousToken - Token anonyme UUID v4 (optionnel si createdById fourni)
+   */
+  async create(data: CreateIncidentInput, createdById?: string, anonymousToken?: string) {
     const validated = createIncidentSchema.parse(data);
+
+    // Validation : soit createdById, soit anonymousToken doit être fourni
+    if (!createdById && !anonymousToken) {
+      throw new ValidationError('createdById ou anonymousToken requis');
+    }
+
+    if (createdById && anonymousToken) {
+      throw new ValidationError('createdById et anonymousToken ne peuvent pas être fournis simultanément');
+    }
+
+    // Si token anonyme, utiliser l'utilisateur système
+    let finalCreatedById = createdById;
+    if (anonymousToken) {
+      const anonymousUser = await this.getOrCreateAnonymousUser();
+      finalCreatedById = anonymousUser.id;
+    }
+
+    if (!finalCreatedById) {
+      throw new ValidationError('Impossible de déterminer le créateur de l\'incident');
+    }
 
     const incident = await prisma.incident.create({
       data: {
         ...validated,
-        createdById,
+        createdById: finalCreatedById,
+        anonymousToken: anonymousToken || null,
         statusHistory: {
           create: {
             status: IncidentStatus.NOUVEAU,
-            changedBy: createdById,
+            changedBy: finalCreatedById,
           },
         },
       },
@@ -107,20 +167,27 @@ class IncidentService {
       },
     });
 
-    logger.info(`Nouvel incident créé: ${incident.id} par ${createdById}`);
+    const logMessage = anonymousToken
+      ? `Nouvel incident créé: ${incident.id} par utilisateur anonyme (token: ${anonymousToken})`
+      : `Nouvel incident créé: ${incident.id} par ${finalCreatedById}`;
+    logger.info(logMessage);
 
     return incident;
   }
 
   /**
    * Rechercher et filtrer les incidents
+   * 
+   * Supporte la recherche par token anonyme pour les utilisateurs non authentifiés.
+   * Les utilisateurs anonymes ne voient que leurs propres incidents (filtrés par anonymousToken).
    */
   async search(
     page = 1,
     limit = 20,
     filters: SearchFilters = {},
     userRole?: UserRole,
-    userId?: string
+    userId?: string,
+    anonymousToken?: string
   ) {
     const skip = (page - 1) * limit;
 
@@ -143,9 +210,18 @@ class IncidentService {
       where.createdById = filters.createdById;
     }
 
+    // Filtre par token anonyme (priorité sur les autres filtres pour les utilisateurs anonymes)
+    if (anonymousToken) {
+      where.anonymousToken = anonymousToken;
+    } else if (filters.anonymousToken) {
+      where.anonymousToken = filters.anonymousToken;
+    }
+
     // Les citoyens ne voient que leurs propres incidents
-    if (userRole === UserRole.CITIZEN && userId) {
+    if (userRole === UserRole.CITIZEN && userId && !anonymousToken) {
       where.createdById = userId;
+      // Exclure les incidents anonymes pour les utilisateurs authentifiés
+      where.anonymousToken = null;
     }
 
     // Recherche textuelle
@@ -216,8 +292,17 @@ class IncidentService {
 
   /**
    * Récupérer un incident par ID
+   * 
+   * Vérifie les permissions selon le type d'authentification :
+   * - Utilisateur authentifié : vérifie que c'est son incident (pour les citoyens)
+   * - Utilisateur anonyme : vérifie que l'incident correspond à son anonymousToken
    */
-  async findById(id: string, userRole?: UserRole, userId?: string) {
+  async findById(
+    id: string,
+    userRole?: UserRole,
+    userId?: string,
+    anonymousToken?: string
+  ) {
     const incident = await prisma.incident.findUnique({
       where: { id },
       include: {
@@ -259,7 +344,15 @@ class IncidentService {
       throw new NotFoundError('Incident');
     }
 
-    // Vérifier les permissions : les citoyens ne peuvent voir que leurs propres incidents
+    // Vérifier les permissions pour les utilisateurs anonymes
+    if (anonymousToken) {
+      if (incident.anonymousToken !== anonymousToken) {
+        throw new ForbiddenError('Vous ne pouvez accéder qu\'à vos propres incidents');
+      }
+      return incident;
+    }
+
+    // Vérifier les permissions pour les utilisateurs authentifiés
     if (userRole === UserRole.CITIZEN && incident.createdById !== userId) {
       throw new ForbiddenError('Vous ne pouvez accéder qu\'à vos propres incidents');
     }
@@ -269,22 +362,44 @@ class IncidentService {
 
   /**
    * Mettre à jour un incident
+   * 
+   * Supporte la mise à jour par token anonyme pour les utilisateurs non authentifiés.
+   * Les utilisateurs anonymes ne peuvent modifier que leurs propres incidents.
    */
-  async update(id: string, data: UpdateIncidentInput, userId: string, userRole: UserRole) {
+  async update(
+    id: string,
+    data: UpdateIncidentInput,
+    userId?: string,
+    userRole?: UserRole,
+    anonymousToken?: string
+  ) {
     const incident = await prisma.incident.findUnique({ where: { id } });
 
     if (!incident) {
       throw new NotFoundError('Incident');
     }
 
-    // Vérifier les permissions
-    if (userRole === UserRole.CITIZEN && incident.createdById !== userId) {
-      throw new ForbiddenError('Vous ne pouvez modifier que vos propres incidents');
-    }
+    // Vérifier les permissions pour les utilisateurs anonymes
+    if (anonymousToken) {
+      if (incident.anonymousToken !== anonymousToken) {
+        throw new ForbiddenError('Vous ne pouvez modifier que vos propres incidents');
+      }
+      // Les utilisateurs anonymes ne peuvent modifier que les incidents en statut NOUVEAU
+      if (incident.status !== IncidentStatus.NOUVEAU) {
+        throw new ForbiddenError('Vous ne pouvez modifier que les incidents non traités');
+      }
+    } else if (userId && userRole) {
+      // Vérifier les permissions pour les utilisateurs authentifiés
+      if (userRole === UserRole.CITIZEN && incident.createdById !== userId) {
+        throw new ForbiddenError('Vous ne pouvez modifier que vos propres incidents');
+      }
 
-    // Les citoyens ne peuvent modifier que les incidents non assignés et en statut NOUVEAU
-    if (userRole === UserRole.CITIZEN && incident.status !== IncidentStatus.NOUVEAU) {
-      throw new ForbiddenError('Vous ne pouvez modifier que les incidents non traités');
+      // Les citoyens ne peuvent modifier que les incidents non assignés et en statut NOUVEAU
+      if (userRole === UserRole.CITIZEN && incident.status !== IncidentStatus.NOUVEAU) {
+        throw new ForbiddenError('Vous ne pouvez modifier que les incidents non traités');
+      }
+    } else {
+      throw new ForbiddenError('Authentification requise pour modifier un incident');
     }
 
     const validated = updateIncidentSchema.parse(data);
@@ -310,7 +425,10 @@ class IncidentService {
       },
     });
 
-    logger.info(`Incident ${id} mis à jour par ${userId}`);
+    const logMessage = anonymousToken
+      ? `Incident ${id} mis à jour par utilisateur anonyme (token: ${anonymousToken})`
+      : `Incident ${id} mis à jour par ${userId}`;
+    logger.info(logMessage);
 
     return updated;
   }
@@ -441,6 +559,9 @@ class IncidentService {
 
   /**
    * Supprimer un incident
+   * 
+   * Seuls les administrateurs peuvent supprimer des incidents.
+   * Les utilisateurs anonymes ne peuvent pas supprimer d'incidents.
    */
   async delete(id: string, userId: string, userRole: UserRole) {
     const incident = await prisma.incident.findUnique({ where: { id } });
@@ -459,6 +580,55 @@ class IncidentService {
     logger.info(`Incident ${id} supprimé par ${userId}`);
 
     return { message: 'Incident supprimé avec succès' };
+  }
+
+  /**
+   * Lier les incidents anonymes à un compte utilisateur
+   * 
+   * Cette méthode permet de transférer tous les incidents associés à un token anonyme
+   * vers un compte utilisateur authentifié. Utile lorsqu'un utilisateur anonyme
+   * décide de créer un compte après avoir créé des incidents.
+   * 
+   * @param anonymousToken - Token anonyme à lier
+   * @param userId - ID de l'utilisateur authentifié
+   */
+  async linkAnonymousIncidents(anonymousToken: string, userId: string) {
+    // Vérifier que l'utilisateur existe
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new NotFoundError('Utilisateur');
+    }
+
+    // Compter les incidents à lier
+    const count = await prisma.incident.count({
+      where: { anonymousToken },
+    });
+
+    if (count === 0) {
+      return {
+        message: 'Aucun incident à lier',
+        linkedCount: 0,
+      };
+    }
+
+    // Mettre à jour tous les incidents avec ce token anonyme
+    const result = await prisma.incident.updateMany({
+      where: { anonymousToken },
+      data: {
+        createdById: userId,
+        anonymousToken: null, // Retirer le token anonyme après liaison
+      },
+    });
+
+    logger.info(`${result.count} incidents liés au compte ${userId} depuis le token ${anonymousToken}`);
+
+    return {
+      message: `${result.count} incident(s) lié(s) avec succès`,
+      linkedCount: result.count,
+    };
   }
 }
 
