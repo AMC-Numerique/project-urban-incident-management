@@ -29,7 +29,8 @@ class CommentService {
     }
 
     // Seuls les agents et admins peuvent créer des commentaires internes
-    if (data.isInternal && ![UserRole.AGENT, UserRole.ADMIN].includes(userRole)) {
+    const allowedRoles: UserRole[] = [UserRole.AGENT, UserRole.ADMIN];
+    if (data.isInternal && !allowedRoles.includes(userRole)) {
       throw new ForbiddenError('Seuls les agents et administrateurs peuvent créer des commentaires internes');
     }
 

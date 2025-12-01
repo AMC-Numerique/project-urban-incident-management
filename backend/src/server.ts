@@ -34,7 +34,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/api', apiLimiter);
 
 // Health check
-app.get('/health', (req, res) => {
+app.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
@@ -46,7 +46,7 @@ app.use('/api', commentRoutes);
 app.use('/api/statistics', statisticsRoutes);
 
 // Injecter Socket.IO dans les requêtes pour les contrôleurs
-app.use((req, res, next) => {
+app.use((req, _res, next) => {
   (req as any).io = io;
   next();
 });

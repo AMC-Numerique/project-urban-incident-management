@@ -336,7 +336,8 @@ class IncidentService {
       throw new NotFoundError('Utilisateur');
     }
 
-    if (![UserRole.AGENT, UserRole.ADMIN].includes(assignedUser.role)) {
+    const allowedRoles: UserRole[] = [UserRole.AGENT, UserRole.ADMIN];
+    if (!allowedRoles.includes(assignedUser.role)) {
       throw new ValidationError('Seuls les agents et administrateurs peuvent être assignés');
     }
 

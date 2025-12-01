@@ -40,10 +40,11 @@ class AuthController {
     const { refreshToken } = req.body;
 
     if (!refreshToken) {
-      return res.status(400).json({
+      res.status(400).json({
         success: false,
         error: { message: 'Refresh token requis' },
       });
+      return;
     }
 
     const result = await authService.refreshToken(refreshToken);
@@ -62,10 +63,11 @@ class AuthController {
     const { userId } = req;
 
     if (!userId) {
-      return res.status(401).json({
+      res.status(401).json({
         success: false,
         error: { message: 'Non authentifié' },
       });
+      return;
     }
 
     const { PrismaClient } = await import('@prisma/client');
@@ -84,10 +86,11 @@ class AuthController {
     });
 
     if (!user) {
-      return res.status(404).json({
+      res.status(404).json({
         success: false,
         error: { message: 'Utilisateur introuvable' },
       });
+      return;
     }
 
     res.json({

@@ -14,7 +14,7 @@ export interface AuthRequest extends Request {
  */
 export const authenticate = (
   req: AuthRequest,
-  res: Response,
+  _res: Response,
   next: NextFunction
 ) => {
   try {
@@ -48,7 +48,7 @@ export const authenticate = (
  * Middleware de vérification de rôle
  */
 export const requireRole = (...allowedRoles: UserRole[]) => {
-  return (req: AuthRequest, res: Response, next: NextFunction) => {
+  return (req: AuthRequest, _res: Response, next: NextFunction) => {
     if (!req.userRole) {
       return next(new UnauthorizedError('Authentification requise'));
     }

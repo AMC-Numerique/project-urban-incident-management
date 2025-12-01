@@ -1,12 +1,12 @@
 import { Request, Response, NextFunction } from 'express';
-import { AppError } from '../errors';
+import { AppError, ValidationError } from '../errors';
 import logger from '../logger';
 
 export const errorHandler = (
   err: Error | AppError,
   req: Request,
   res: Response,
-  next: NextFunction
+  _next: NextFunction
 ) => {
   // Si c'est une erreur opérationnelle (AppError), on la gère proprement
   if (err instanceof AppError && err.isOperational) {
@@ -16,12 +16,17 @@ export const errorHandler = (
       method: req.method,
     });
 
+    const errorResponse: any = {
+      message: err.message,
+    };
+
+    if (err instanceof ValidationError && err.details) {
+      errorResponse.details = err.details;
+    }
+
     return res.status(err.statusCode).json({
       success: false,
-      error: {
-        message: err.message,
-        ...(err instanceof ValidationError && err.details ? { details: err.details } : {}),
-      },
+      error: errorResponse,
     });
   }
 

@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import { PrismaClient, UserRole } from '@prisma/client';
 import { z } from 'zod';
 import env from '../../config/env';
-import { UnauthorizedError, ValidationError, ConflictError } from '../../shared/errors';
+import { UnauthorizedError, ConflictError } from '../../shared/errors';
 import logger from '../../shared/logger';
 
 const prisma = new PrismaClient();
@@ -35,7 +35,7 @@ class AuthService {
    * Génère un token JWT
    */
   private generateToken(payload: TokenPayload, secret: string, expiresIn: string): string {
-    return jwt.sign(payload, secret, { expiresIn });
+    return jwt.sign(payload, secret, { expiresIn } as jwt.SignOptions);
   }
 
   /**

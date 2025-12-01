@@ -7,7 +7,7 @@ class StatisticsController {
    * GET /statistics/global
    * Récupérer les statistiques globales
    */
-  getGlobal = asyncHandler(async (req, res: Response) => {
+  getGlobal = asyncHandler(async (_req, res: Response) => {
     const statistics = await statisticsService.getGlobalStatistics();
 
     res.json({
