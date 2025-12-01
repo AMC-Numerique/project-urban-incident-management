@@ -34,33 +34,63 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
   const mapRef = useRef<L.Map | null>(null)
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null)
   const [locationLoading, setLocationLoading] = useState(true)
+  const [locationError, setLocationError] = useState<string | null>(null)
 
   // Position par défaut (Paris) si géolocalisation échoue
   const defaultCenter: [number, number] = [48.8566, 2.3522]
   
-  // Obtenir la position de l'utilisateur
-  useEffect(() => {
-    if ('geolocation' in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setUserLocation([position.coords.latitude, position.coords.longitude])
-          setLocationLoading(false)
-        },
-        () => {
-          // Si la géolocalisation échoue, utiliser le centre initial ou Paris
-          setUserLocation(initialCenter || defaultCenter)
-          setLocationLoading(false)
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 5000,
-          maximumAge: 0,
-        }
-      )
-    } else {
+  // Fonction pour obtenir la position de l'utilisateur
+  const getCurrentLocation = () => {
+    if (!('geolocation' in navigator)) {
+      setLocationError('La géolocalisation n\'est pas supportée par votre navigateur')
       setUserLocation(initialCenter || defaultCenter)
       setLocationLoading(false)
+      return
     }
+
+    setLocationLoading(true)
+    setLocationError(null)
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const lat = position.coords.latitude
+        const lng = position.coords.longitude
+        setUserLocation([lat, lng])
+        setLocationLoading(false)
+        setLocationError(null)
+      },
+      (error) => {
+        console.error('Erreur de géolocalisation:', error)
+        let errorMessage = 'Impossible de récupérer votre position'
+        
+        switch (error.code) {
+          case error.PERMISSION_DENIED:
+            errorMessage = 'Permission de géolocalisation refusée. Veuillez autoriser l\'accès à votre position.'
+            break
+          case error.POSITION_UNAVAILABLE:
+            errorMessage = 'Position indisponible. Vérifiez votre connexion GPS.'
+            break
+          case error.TIMEOUT:
+            errorMessage = 'Délai d\'attente dépassé. Réessayez.'
+            break
+        }
+        
+        setLocationError(errorMessage)
+        // Utiliser le centre initial si fourni, sinon Paris
+        setUserLocation(initialCenter || defaultCenter)
+        setLocationLoading(false)
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000, // Augmenté à 10 secondes
+        maximumAge: 300000, // Accepter une position de moins de 5 minutes
+      }
+    )
+  }
+  
+  // Obtenir la position de l'utilisateur au chargement
+  useEffect(() => {
+    getCurrentLocation()
   }, [initialCenter])
 
   // Centre de la carte : position utilisateur ou centre initial ou Paris
@@ -117,6 +147,7 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary-200 border-t-primary-600 mx-auto"></div>
           <p className="mt-4 text-gray-600">Localisation en cours...</p>
+          <p className="mt-2 text-sm text-gray-500">Veuillez autoriser l'accès à votre position</p>
         </div>
       </div>
     )
@@ -137,8 +168,51 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
       <MapCenter center={mapCenter} zoom={initialZoom} />
       <ZoomControls />
       
+      {/* Bouton pour réessayer la géolocalisation */}
+      {locationError && (
+        <div className="absolute top-4 right-4 z-[1000] bg-white rounded-lg shadow-lg p-4 max-w-sm">
+          <div className="flex items-start space-x-3">
+            <div className="flex-shrink-0">
+              <svg className="w-5 h-5 text-warning-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-medium text-gray-900 mb-1">Géolocalisation</p>
+              <p className="text-xs text-gray-600 mb-3">{locationError}</p>
+              <button
+                onClick={getCurrentLocation}
+                className="w-full px-3 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-lg transition-colors duration-200"
+              >
+                Réessayer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bouton pour centrer sur la position utilisateur */}
+      {userLocation && !locationError && (
+        <div className="absolute top-4 right-4 z-[1000]">
+          <button
+            onClick={() => {
+              if (mapRef.current) {
+                mapRef.current.setView(userLocation, initialZoom)
+              }
+            }}
+            className="bg-white rounded-lg shadow-lg p-3 hover:shadow-xl transition-shadow duration-200 flex items-center justify-center"
+            title="Centrer sur ma position"
+          >
+            <svg className="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+        </div>
+      )}
+      
       {/* Marqueur de position utilisateur */}
-      {userLocation && (
+      {userLocation && !locationError && (
         <Marker
           position={userLocation}
           icon={L.divIcon({
@@ -160,6 +234,9 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
           <Popup>
             <div className="p-2">
               <p className="font-semibold text-primary-600">Votre position</p>
+              <p className="text-xs text-gray-500 mt-1">
+                {userLocation[0].toFixed(6)}, {userLocation[1].toFixed(6)}
+              </p>
             </div>
           </Popup>
         </Marker>
