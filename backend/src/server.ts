@@ -35,6 +35,13 @@ app.use(express.urlencoded({ extended: true }));
 // Rate limiting
 app.use('/api', apiLimiter);
 
+// Injecter Socket.IO dans les requêtes pour les contrôleurs
+// Doit être placé AVANT les routes pour que les contrôleurs y aient accès
+app.use((req, _res, next) => {
+  (req as any).io = io;
+  next();
+});
+
 // Health check
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
@@ -48,12 +55,6 @@ app.use('/api', commentRoutes);
 app.use('/api/statistics', statisticsRoutes);
 app.use('/api', validationRoutes);
 app.use('/api', duplicateRoutes);
-
-// Injecter Socket.IO dans les requêtes pour les contrôleurs
-app.use((req, _res, next) => {
-  (req as any).io = io;
-  next();
-});
 
 // Gestion des erreurs
 app.use(errorHandler);
