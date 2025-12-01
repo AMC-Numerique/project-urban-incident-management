@@ -79,9 +79,8 @@ class ValidationService {
       }
     }
 
-    // ERREUR INTENTIONNELLE : Ne pas appliquer le minimum de 0
-    // return Math.max(0, priority);
-    return priority;
+    // Priorité minimale : 0
+    return Math.max(0, priority);
   }
 
   /**
