@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import { Incident, IncidentStatus } from '@/lib/types'
@@ -40,7 +40,7 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
   const defaultCenter: [number, number] = [48.8566, 2.3522]
   
   // Fonction pour obtenir la position de l'utilisateur
-  const getCurrentLocation = () => {
+  const getCurrentLocation = useCallback(() => {
     if (!('geolocation' in navigator)) {
       setLocationError('La géolocalisation n\'est pas supportée par votre navigateur')
       setUserLocation(initialCenter || defaultCenter)
@@ -86,12 +86,12 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
         maximumAge: 300000, // Accepter une position de moins de 5 minutes
       }
     )
-  }
+  }, [initialCenter])
   
   // Obtenir la position de l'utilisateur au chargement
   useEffect(() => {
     getCurrentLocation()
-  }, [initialCenter])
+  }, [getCurrentLocation])
 
   // Centre de la carte : position utilisateur ou centre initial ou Paris
   const mapCenter = userLocation || initialCenter || defaultCenter
