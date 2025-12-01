@@ -2,10 +2,7 @@ import { PrismaClient, ValidationType, IncidentStatus } from '@prisma/client';
 import { z } from 'zod';
 import { NotFoundError, ValidationError, ForbiddenError } from '../../shared/errors';
 import logger from '../../shared/logger';
-import prismaClient from '../../shared/prisma';
-
-// Alias pour éviter les problèmes d'import
-const prisma = prismaClient;
+import prisma from '../../shared/prisma';
 
 /**
  * Schémas de validation Zod pour les validations communautaires
