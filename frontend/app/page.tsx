@@ -19,7 +19,9 @@ export default function Home() {
         router.push('/dashboard')
       }
     } else {
-      router.push('/login')
+      // Avec l'authentification optionnelle, rediriger vers la carte
+      // Les utilisateurs peuvent utiliser l'application sans compte
+      router.push('/map')
     }
   }, [router])
 
