@@ -3,6 +3,24 @@
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import {
+  MapIcon,
+  PlusIcon,
+  CheckIcon,
+  ChartIcon,
+  SearchIcon,
+  ChatIcon,
+  UsersIcon,
+  BellIcon,
+  DeviceMobileIcon,
+  SettingsIcon,
+  DatabaseIcon,
+  CodeIcon,
+  CheckCircleIcon,
+  XCircleIcon,
+  TrendingUpIcon,
+  ShieldCheckIcon,
+} from '@/components/Icons';
 
 /**
  * Landing page complète du projet
@@ -41,7 +59,7 @@ export default function LandingPage() {
           <div className="text-center">
             {/* Logo */}
             <div className="flex justify-center mb-8">
-              <div className="relative w-32 h-32 sm:w-40 sm:h-40 flex items-center justify-center">
+              <div className="relative w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 flex items-center justify-center">
                 <img
                   src="/logo.png"
                   alt="Logo"
@@ -54,8 +72,8 @@ export default function LandingPage() {
                     }
                   }}
                 />
-                <div className="w-32 h-32 sm:w-40 sm:h-40 bg-gradient-to-br from-primary-500 to-primary-700 rounded-3xl flex items-center justify-center shadow-2xl hidden">
-                  <span className="text-6xl sm:text-7xl">🏙️</span>
+                <div className="w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 bg-gradient-to-br from-primary-500 to-primary-700 rounded-3xl flex items-center justify-center shadow-2xl hidden">
+                  <MapIcon className="w-32 h-32 sm:w-40 sm:h-40 text-white" />
                 </div>
               </div>
             </div>
@@ -76,9 +94,10 @@ export default function LandingPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center animate-fade-in">
               <button
                 onClick={handleDiscover}
-                className="px-8 py-4 bg-gradient-to-r from-primary-600 to-primary-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-glow hover:from-primary-700 hover:to-primary-800 transition-all duration-300 transform hover:scale-105 text-lg"
+                className="px-8 py-4 bg-gradient-to-r from-primary-600 to-primary-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-glow hover:from-primary-700 hover:to-primary-800 transition-all duration-300 transform hover:scale-105 text-lg flex items-center justify-center gap-2"
               >
-                🗺️ Découvrir le projet
+                <MapIcon className="w-5 h-5" />
+                Découvrir le projet
               </button>
               <Link
                 href="/login"
@@ -132,8 +151,8 @@ export default function LandingPage() {
             <div className="bg-gradient-to-br from-primary-50 to-primary-100 rounded-2xl p-8 shadow-lg">
               <div className="space-y-6">
                 <div className="flex items-start space-x-4">
-                  <div className="flex-shrink-0 w-12 h-12 bg-primary-600 rounded-lg flex items-center justify-center">
-                    <span className="text-2xl">📱</span>
+                  <div className="flex-shrink-0 w-12 h-12 bg-primary-600 rounded-lg flex items-center justify-center text-white">
+                    <DeviceMobileIcon className="w-6 h-6" />
                   </div>
                   <div>
                     <h4 className="font-semibold text-gray-900 mb-1">Signalement simple</h4>
@@ -144,8 +163,8 @@ export default function LandingPage() {
                 </div>
 
                 <div className="flex items-start space-x-4">
-                  <div className="flex-shrink-0 w-12 h-12 bg-primary-600 rounded-lg flex items-center justify-center">
-                    <span className="text-2xl">✅</span>
+                  <div className="flex-shrink-0 w-12 h-12 bg-primary-600 rounded-lg flex items-center justify-center text-white">
+                    <CheckIcon className="w-6 h-6" />
                   </div>
                   <div>
                     <h4 className="font-semibold text-gray-900 mb-1">Validation communautaire</h4>
@@ -156,8 +175,8 @@ export default function LandingPage() {
                 </div>
 
                 <div className="flex items-start space-x-4">
-                  <div className="flex-shrink-0 w-12 h-12 bg-primary-600 rounded-lg flex items-center justify-center">
-                    <span className="text-2xl">📊</span>
+                  <div className="flex-shrink-0 w-12 h-12 bg-primary-600 rounded-lg flex items-center justify-center text-white">
+                    <ChartIcon className="w-6 h-6" />
                   </div>
                   <div>
                     <h4 className="font-semibold text-gray-900 mb-1">Suivi en temps réel</h4>
@@ -168,8 +187,8 @@ export default function LandingPage() {
                 </div>
 
                 <div className="flex items-start space-x-4">
-                  <div className="flex-shrink-0 w-12 h-12 bg-primary-600 rounded-lg flex items-center justify-center">
-                    <span className="text-2xl">🔍</span>
+                  <div className="flex-shrink-0 w-12 h-12 bg-primary-600 rounded-lg flex items-center justify-center text-white">
+                    <SearchIcon className="w-6 h-6" />
                   </div>
                   <div>
                     <h4 className="font-semibold text-gray-900 mb-1">Détection de doublons</h4>
@@ -201,8 +220,8 @@ export default function LandingPage() {
             {/* Backend */}
             <div className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow duration-300">
               <div className="flex items-center mb-4">
-                <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center mr-4">
-                  <span className="text-2xl">⚙️</span>
+                <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center mr-4 text-white">
+                  <SettingsIcon className="w-6 h-6" />
                 </div>
                 <h3 className="text-xl font-bold text-gray-900">Backend</h3>
               </div>
@@ -241,8 +260,8 @@ export default function LandingPage() {
             {/* Frontend */}
             <div className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow duration-300">
               <div className="flex items-center mb-4">
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center mr-4">
-                  <span className="text-2xl">🎨</span>
+                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center mr-4 text-white">
+                  <CodeIcon className="w-6 h-6" />
                 </div>
                 <h3 className="text-xl font-bold text-gray-900">Frontend</h3>
               </div>
@@ -281,8 +300,8 @@ export default function LandingPage() {
             {/* Infrastructure */}
             <div className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow duration-300">
               <div className="flex items-center mb-4">
-                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center mr-4">
-                  <span className="text-2xl">🐳</span>
+                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center mr-4 text-white">
+                  <DatabaseIcon className="w-6 h-6" />
                 </div>
                 <h3 className="text-xl font-bold text-gray-900">Infrastructure</h3>
               </div>
@@ -334,60 +353,74 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {[
               {
-                icon: '🗺️',
+                icon: MapIcon,
                 title: 'Carte Interactive',
                 description: 'Visualisez tous les incidents sur une carte interactive avec géolocalisation automatique',
+                color: 'text-blue-600',
               },
               {
-                icon: '➕',
+                icon: PlusIcon,
                 title: 'Déclaration d\'Incidents',
                 description: 'Signalez facilement un problème urbain avec photos et localisation précise',
+                color: 'text-green-600',
               },
               {
-                icon: '✅',
+                icon: CheckIcon,
                 title: 'Validation Communautaire',
                 description: 'Système intelligent permettant à la communauté de confirmer ou infirmer les incidents',
+                color: 'text-primary-600',
               },
               {
-                icon: '📊',
+                icon: ChartIcon,
                 title: 'Tableau de Bord',
                 description: 'Statistiques en temps réel, répartition par type et zone, temps de résolution moyen',
+                color: 'text-purple-600',
               },
               {
-                icon: '🔍',
+                icon: SearchIcon,
                 title: 'Recherche Avancée',
                 description: 'Filtres par statut, type, date, zone géographique avec recherche textuelle',
+                color: 'text-orange-600',
               },
               {
-                icon: '💬',
+                icon: ChatIcon,
                 title: 'Commentaires',
                 description: 'Commentaires publics et internes pour suivre l\'évolution des incidents',
+                color: 'text-indigo-600',
               },
               {
-                icon: '👥',
+                icon: UsersIcon,
                 title: 'Gestion d\'Équipe',
                 description: 'Assignation d\'incidents aux agents, suivi des statuts et historique complet',
+                color: 'text-teal-600',
               },
               {
-                icon: '🔔',
+                icon: BellIcon,
                 title: 'Notifications Temps Réel',
                 description: 'Mises à jour instantanées via WebSockets pour une expérience fluide',
+                color: 'text-yellow-600',
               },
               {
-                icon: '📱',
+                icon: DeviceMobileIcon,
                 title: 'Mode Offline',
                 description: 'Fonctionnement hors ligne avec synchronisation automatique lors de la reconnexion',
+                color: 'text-pink-600',
               },
-            ].map((feature, index) => (
-              <div
-                key={index}
-                className="bg-gradient-to-br from-gray-50 to-white rounded-xl p-6 shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 border border-gray-100"
-              >
-                <div className="text-4xl mb-4">{feature.icon}</div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2">{feature.title}</h3>
-                <p className="text-gray-600">{feature.description}</p>
-              </div>
-            ))}
+            ].map((feature, index) => {
+              const IconComponent = feature.icon;
+              return (
+                <div
+                  key={index}
+                  className="bg-gradient-to-br from-gray-50 to-white rounded-xl p-6 shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 border border-gray-100"
+                >
+                  <div className={`mb-4 ${feature.color}`}>
+                    <IconComponent className="w-10 h-10" />
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-900 mb-2">{feature.title}</h3>
+                  <p className="text-gray-600">{feature.description}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -409,8 +442,8 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-6">
               <div className="flex items-start space-x-4">
-                <div className="flex-shrink-0 w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center text-white font-bold">
-                  ✓
+                <div className="flex-shrink-0 w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center text-white">
+                  <CheckCircleIcon className="w-6 h-6" />
                 </div>
                 <div>
                   <h4 className="font-semibold text-gray-900 mb-1">Confirmation</h4>
@@ -421,8 +454,8 @@ export default function LandingPage() {
               </div>
 
               <div className="flex items-start space-x-4">
-                <div className="flex-shrink-0 w-10 h-10 bg-red-500 rounded-lg flex items-center justify-center text-white font-bold">
-                  ✗
+                <div className="flex-shrink-0 w-10 h-10 bg-red-500 rounded-lg flex items-center justify-center text-white">
+                  <XCircleIcon className="w-6 h-6" />
                 </div>
                 <div>
                   <h4 className="font-semibold text-gray-900 mb-1">Infirmation</h4>
@@ -433,8 +466,8 @@ export default function LandingPage() {
               </div>
 
               <div className="flex items-start space-x-4">
-                <div className="flex-shrink-0 w-10 h-10 bg-primary-600 rounded-lg flex items-center justify-center text-white font-bold">
-                  📈
+                <div className="flex-shrink-0 w-10 h-10 bg-primary-600 rounded-lg flex items-center justify-center text-white">
+                  <TrendingUpIcon className="w-6 h-6" />
                 </div>
                 <div>
                   <h4 className="font-semibold text-gray-900 mb-1">Priorité Automatique</h4>
@@ -446,8 +479,8 @@ export default function LandingPage() {
               </div>
 
               <div className="flex items-start space-x-4">
-                <div className="flex-shrink-0 w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center text-white font-bold">
-                  🔍
+                <div className="flex-shrink-0 w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center text-white">
+                  <SearchIcon className="w-6 h-6" />
                 </div>
                 <div>
                   <h4 className="font-semibold text-gray-900 mb-1">Détection de Doublons</h4>
@@ -506,9 +539,10 @@ export default function LandingPage() {
           </p>
           <button
             onClick={handleDiscover}
-            className="px-10 py-5 bg-white text-primary-600 font-bold rounded-xl shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:scale-105 text-lg"
+            className="px-10 py-5 bg-white text-primary-600 font-bold rounded-xl shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:scale-105 text-lg flex items-center justify-center gap-2 mx-auto"
           >
-            🗺️ Découvrir le projet
+            <MapIcon className="w-6 h-6" />
+            Découvrir le projet
           </button>
         </div>
       </section>
