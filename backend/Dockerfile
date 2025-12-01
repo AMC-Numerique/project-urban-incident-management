@@ -1,5 +1,8 @@
 FROM node:18-alpine
 
+# Installer OpenSSL pour Prisma
+RUN apk add --no-cache openssl1.1-compat
+
 WORKDIR /app
 
 # Copier les fichiers de dépendances
