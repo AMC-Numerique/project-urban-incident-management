@@ -189,13 +189,18 @@ class ValidationService {
     }
 
     // Vérifier si une validation existe déjà pour cet utilisateur/token
+    const orConditions = [];
+    if (userId) {
+      orConditions.push({ userId });
+    }
+    if (anonymousToken) {
+      orConditions.push({ anonymousToken });
+    }
+
     const existingValidation = await prisma.incidentValidation.findFirst({
       where: {
         incidentId,
-        OR: [
-          userId ? { userId } : {},
-          anonymousToken ? { anonymousToken } : {},
-        ],
+        OR: orConditions.length > 0 ? orConditions : undefined,
       },
     });
 
@@ -325,13 +330,19 @@ class ValidationService {
       return null;
     }
 
+    // Construire les conditions OR en filtrant les valeurs vides
+    const orConditions = [];
+    if (userId) {
+      orConditions.push({ userId });
+    }
+    if (anonymousToken) {
+      orConditions.push({ anonymousToken });
+    }
+
     const validation = await prisma.incidentValidation.findFirst({
       where: {
         incidentId,
-        OR: [
-          userId ? { userId } : {},
-          anonymousToken ? { anonymousToken } : {},
-        ],
+        OR: orConditions.length > 0 ? orConditions : undefined,
       },
     });
 
