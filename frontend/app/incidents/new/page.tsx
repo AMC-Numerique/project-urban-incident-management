@@ -6,6 +6,8 @@ import Link from 'next/link'
 import api from '@/lib/api'
 import { IncidentType } from '@/lib/types'
 import Navbar from '@/components/Navbar'
+import StructuredData from '@/components/StructuredData'
+import { generateWebSiteStructuredData } from '@/lib/seo'
 
 const typeOptions = [
   { value: IncidentType.NID_DE_POULE, label: 'Nid de poule', icon: '🕳️', color: 'bg-orange-100 text-orange-800' },

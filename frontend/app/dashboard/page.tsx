@@ -8,6 +8,8 @@ import { Statistics, UserRole, IncidentStatus, IncidentType } from '@/lib/types'
 import Navbar from '@/components/Navbar'
 import { io, Socket } from 'socket.io-client'
 import Link from 'next/link'
+import StructuredData from '@/components/StructuredData'
+import { generateOrganizationStructuredData } from '@/lib/seo'
 
 const statusColors: Record<IncidentStatus, string> = {
   NOUVEAU: 'bg-danger-100 text-danger-800 border-danger-200',

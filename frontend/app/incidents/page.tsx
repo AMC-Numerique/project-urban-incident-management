@@ -7,6 +7,8 @@ import Link from 'next/link'
 import api from '@/lib/api'
 import { Incident, IncidentStatus, IncidentType, UserRole } from '@/lib/types'
 import Navbar from '@/components/Navbar'
+import StructuredData from '@/components/StructuredData'
+import { generateWebSiteStructuredData } from '@/lib/seo'
 
 const statusColors: Record<IncidentStatus, string> = {
   NOUVEAU: 'bg-danger-100 text-danger-800 border-danger-300',
