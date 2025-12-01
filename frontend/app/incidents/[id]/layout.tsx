@@ -17,6 +17,9 @@ export async function generateMetadata({
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
     const response = await fetch(`${apiUrl}/incidents/${params.id}`, {
       next: { revalidate: 3600 }, // Cache pendant 1 heure
+      headers: {
+        'Accept': 'application/json',
+      },
     });
 
     if (response.ok) {

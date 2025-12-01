@@ -49,6 +49,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
     const response = await fetch(`${apiUrl}/incidents?limit=1000`, {
       next: { revalidate: 3600 }, // Cache pendant 1 heure
+      headers: {
+        'Accept': 'application/json',
+      },
     });
 
     if (response.ok) {
