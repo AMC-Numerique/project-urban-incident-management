@@ -42,10 +42,11 @@ model User {
   updatedAt DateTime @updatedAt
 
   // Relations
-  createdIncidents Incident[] @relation("CreatedBy")
-  assignedIncidents Incident[] @relation("AssignedTo")
-  comments         Comment[]
-  auditLogs        AuditLog[]
+  createdIncidents  Incident[]           @relation("CreatedBy")
+  assignedIncidents Incident[]           @relation("AssignedTo")
+  comments          Comment[]
+  auditLogs         AuditLog[]
+  validations       IncidentValidation[]
 
   @@map("users")
 }
@@ -64,26 +65,34 @@ model Incident {
   updatedAt   DateTime       @updatedAt
   resolvedAt  DateTime?
 
+  // Priorité calculée dynamiquement selon les validations communautaires
+  // Valeur par défaut: 0, augmente avec les confirmations, diminue avec les infirmations
+  priority Int @default(0)
+
   // Relations
   createdById String
   createdBy   User   @relation("CreatedBy", fields: [createdById], references: [id])
-  
+
   assignedToId String?
-  assignedTo   User?  @relation("AssignedTo", fields: [assignedToId], references: [id])
+  assignedTo   User?   @relation("AssignedTo", fields: [assignedToId], references: [id])
 
   // Token anonyme pour les utilisateurs non authentifiés
   // Permet d'identifier les incidents créés sans compte utilisateur
   // Format: UUID v4 généré côté client et stocké dans localStorage
-  anonymousToken String?     @unique
+  anonymousToken String? @unique
 
-  comments Comment[]
-  statusHistory StatusHistory[]
+  comments               Comment[]
+  statusHistory          StatusHistory[]
+  validations            IncidentValidation[]
+  duplicatesAsOriginal   IncidentDuplicate[]  @relation("OriginalIncident")
+  duplicatesAsDuplicated IncidentDuplicate[]  @relation("DuplicatedIncident")
 
   @@index([status])
   @@index([type])
   @@index([createdAt])
   @@index([latitude, longitude])
   @@index([anonymousToken])
+  @@index([priority])
   @@map("incidents")
 }
 
@@ -105,10 +114,10 @@ model Comment {
 }
 
 model StatusHistory {
-  id         String         @id @default(uuid())
-  status     IncidentStatus
-  changedAt  DateTime       @default(now())
-  changedBy  String         // User ID qui a changé le statut
+  id        String         @id @default(uuid())
+  status    IncidentStatus
+  changedAt DateTime       @default(now())
+  changedBy String // User ID qui a changé le statut
 
   // Relations
   incidentId String
@@ -119,10 +128,10 @@ model StatusHistory {
 
 model AuditLog {
   id         String   @id @default(uuid())
-  action     String   // ex: "INCIDENT_ASSIGNED", "INCIDENT_STATUS_CHANGED"
-  entityType String   // ex: "Incident"
+  action     String // ex: "INCIDENT_ASSIGNED", "INCIDENT_STATUS_CHANGED"
+  entityType String // ex: "Incident"
   entityId   String
-  details    Json?    // Données supplémentaires
+  details    Json? // Données supplémentaires
   ipAddress  String?
   userAgent  String?
   createdAt  DateTime @default(now())
@@ -137,3 +146,75 @@ model AuditLog {
   @@map("audit_logs")
 }
 
+// Table de validation communautaire des incidents
+// Permet aux utilisateurs (connectés ou anonymes) de confirmer ou infirmer
+// un incident déclaré par d'autres personnes. Chaque validation impacte
+// la priorité de l'incident selon les règles métier définies.
+model IncidentValidation {
+  id        String         @id @default(uuid())
+  type      ValidationType // CONFIRMED ou DENIED
+  comment   String? // Commentaire optionnel de validation
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  // Relations
+  incidentId String
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  // Utilisateur authentifié (optionnel si token anonyme fourni)
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id])
+
+  // Token anonyme pour utilisateurs non authentifiés (optionnel si userId fourni)
+  anonymousToken String?
+
+  @@unique([incidentId, userId, anonymousToken])
+  @@index([incidentId])
+  @@index([userId])
+  @@index([anonymousToken])
+  @@index([type])
+  @@map("incident_validations")
+}
+
+// Type de validation : confirmation ou infirmation
+enum ValidationType {
+  CONFIRMED // L'utilisateur confirme l'existence de l'incident
+  DENIED // L'utilisateur infirme l'existence de l'incident
+}
+
+// Table de détection des doublons d'incidents
+// Stocke les relations entre incidents similaires détectés automatiquement
+// par le système. Le score de similarité permet de classer les doublons
+// potentiels par ordre de pertinence.
+model IncidentDuplicate {
+  id              String   @id @default(uuid())
+  similarityScore Float // Score de similarité entre 0 et 1
+  detectedAt      DateTime @default(now())
+  merged          Boolean  @default(false) // Indique si les incidents ont été fusionnés
+
+  // Relations
+  incidentId String
+  incident   Incident @relation("OriginalIncident", fields: [incidentId], references: [id], onDelete: Cascade)
+
+  duplicatedIncidentId String
+  duplicatedIncident   Incident @relation("DuplicatedIncident", fields: [duplicatedIncidentId], references: [id], onDelete: Cascade)
+
+  @@unique([incidentId, duplicatedIncidentId])
+  @@index([incidentId])
+  @@index([duplicatedIncidentId])
+  @@index([similarityScore])
+  @@index([merged])
+  @@map("incident_duplicates")
+}
+
+// Table de configuration système
+// Stocke les paramètres configurables du système de validation communautaire,
+// notamment les seuils de priorité et les règles métier.
+model Configuration {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+  updatedBy String? // ID de l'utilisateur qui a modifié la configuration
+
+  @@map("configuration")
+}

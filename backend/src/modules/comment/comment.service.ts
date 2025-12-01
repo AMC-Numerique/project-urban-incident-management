@@ -1,8 +1,7 @@
 import { PrismaClient, UserRole } from '@prisma/client';
 import { z } from 'zod';
 import { NotFoundError, ForbiddenError } from '../../shared/errors';
-
-const prisma = new PrismaClient();
+import prisma from '../../shared/prisma';
 
 export const createCommentSchema = z.object({
   content: z.string().min(1, 'Le contenu est requis'),

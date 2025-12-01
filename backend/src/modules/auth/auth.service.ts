@@ -5,8 +5,7 @@ import { z } from 'zod';
 import env from '../../config/env';
 import { UnauthorizedError, ConflictError } from '../../shared/errors';
 import logger from '../../shared/logger';
-
-const prisma = new PrismaClient();
+import prisma from '../../shared/prisma';
 
 // Schémas de validation
 export const registerSchema = z.object({

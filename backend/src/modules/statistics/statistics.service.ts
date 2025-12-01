@@ -1,6 +1,5 @@
 import { PrismaClient, IncidentStatus, IncidentType } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import prisma from '../../shared/prisma';
 
 interface GlobalStatistics {
   totalIncidents: number;

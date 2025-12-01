@@ -2,8 +2,7 @@ import { Response, NextFunction } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { AuthRequest } from './auth';
 import logger from '../logger';
-
-const prisma = new PrismaClient();
+import prisma from '../prisma';
 
 /**
  * Middleware d'audit pour enregistrer les actions sensibles

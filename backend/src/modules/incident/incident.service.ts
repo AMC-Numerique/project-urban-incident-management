@@ -4,8 +4,7 @@ import { NotFoundError, ValidationError, ForbiddenError } from '../../shared/err
 import logger from '../../shared/logger';
 import env from '../../config/env';
 import axios from 'axios';
-
-const prisma = new PrismaClient();
+import prisma from '../../shared/prisma';
 
 // Schémas de validation
 export const createIncidentSchema = z.object({

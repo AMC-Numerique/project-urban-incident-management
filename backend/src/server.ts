@@ -13,6 +13,7 @@ import userRoutes from './modules/user/user.routes';
 import incidentRoutes from './modules/incident/incident.routes';
 import commentRoutes from './modules/comment/comment.routes';
 import statisticsRoutes from './modules/statistics/statistics.routes';
+import validationRoutes from './modules/validation/validation.routes';
 
 const app = express();
 const httpServer = createServer(app);
@@ -44,6 +45,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/incidents', incidentRoutes);
 app.use('/api', commentRoutes);
 app.use('/api/statistics', statisticsRoutes);
+app.use('/api', validationRoutes);
 
 // Injecter Socket.IO dans les requêtes pour les contrôleurs
 app.use((req, _res, next) => {

@@ -1,8 +1,7 @@
 import { PrismaClient, UserRole } from '@prisma/client';
 import { z } from 'zod';
 import { NotFoundError } from '../../shared/errors';
-
-const prisma = new PrismaClient();
+import prisma from '../../shared/prisma';
 
 export const updateUserSchema = z.object({
   firstName: z.string().min(1).optional(),
