@@ -330,6 +330,7 @@ export default function NewIncidentPage() {
           </div>
         </form>
       </div>
-    </div>
+      </div>
+    </>
   )
 }
