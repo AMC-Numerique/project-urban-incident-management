@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import { Incident, IncidentStatus } from '@/lib/types'
+import ZoomControls from './ZoomControls'
 
 // Fix pour les icônes Leaflet avec Next.js
 delete (L.Icon.Default.prototype as any)._getIconUrl
@@ -127,13 +128,14 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
       zoom={initialZoom}
       style={{ height: '100%', width: '100%', zIndex: 0 }}
       ref={mapRef}
-      zoomControl={true}
+      zoomControl={false}
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <MapCenter center={mapCenter} zoom={initialZoom} />
+      <ZoomControls />
       
       {/* Marqueur de position utilisateur */}
       {userLocation && (
