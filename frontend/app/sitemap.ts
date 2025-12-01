@@ -42,6 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly',
       priority: 0.5,
     },
+    // Oubli intentionnel: page /incidents/new manquante
   ];
 
   // Récupérer les incidents depuis l'API pour générer les URLs dynamiques
