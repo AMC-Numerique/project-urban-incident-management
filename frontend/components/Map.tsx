@@ -40,8 +40,8 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
   // Position par défaut (Paris) si géolocalisation échoue
   const defaultCenter: [number, number] = [48.8566, 2.3522]
   
-  // Fonction pour obtenir la position de l'utilisateur avec fallback
-  const getCurrentLocation = useCallback((useHighAccuracy = true) => {
+  // Obtenir la position de l'utilisateur au chargement
+  useEffect(() => {
     if (!('geolocation' in navigator)) {
       setLocationError('La géolocalisation n\'est pas supportée par votre navigateur')
       setUserLocation(initialCenter || defaultCenter)
@@ -63,30 +63,23 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
       (error) => {
         console.error('Erreur de géolocalisation:', error)
         
-        // Si erreur avec haute précision, essayer sans haute précision
-        if (useHighAccuracy && (error.code === error.POSITION_UNAVAILABLE || error.code === error.TIMEOUT)) {
-          console.log('Tentative avec géolocalisation moins précise...')
-          getCurrentLocation(false)
-          return
-        }
-        
         let errorMessage = 'Impossible de récupérer votre position'
         let showHelp = false
         
         // Gérer les différents codes d'erreur
         switch (error.code) {
           case error.PERMISSION_DENIED:
-            errorMessage = 'Permission de géolocalisation refusée ou non demandée.'
+            errorMessage = 'Permission de géolocalisation refusée. Veuillez autoriser l\'accès à votre position.'
             showHelp = true
             break
           case error.POSITION_UNAVAILABLE:
-            errorMessage = 'Position indisponible. Vérifiez que votre GPS est activé et que vous avez une bonne connexion réseau. La carte affiche Paris par défaut.'
+            errorMessage = 'Position indisponible. La carte affiche Paris par défaut.'
             break
           case error.TIMEOUT:
-            errorMessage = 'Délai d\'attente dépassé. Vérifiez votre connexion et réessayez.'
+            errorMessage = 'Délai d\'attente dépassé. La carte affiche Paris par défaut.'
             break
           default:
-            errorMessage = `Erreur de géolocalisation (code ${error.code}). La carte affiche Paris par défaut.`
+            errorMessage = 'Erreur de géolocalisation. La carte affiche Paris par défaut.'
         }
         
         setLocationError(errorMessage)
@@ -96,17 +89,64 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
         setLocationLoading(false)
       },
       {
-        enableHighAccuracy: useHighAccuracy,
-        timeout: useHighAccuracy ? 10000 : 15000, // Plus de temps si moins précis
-        maximumAge: useHighAccuracy ? 300000 : 600000, // Accepter une position plus ancienne si moins précis
+        enableHighAccuracy: true,
+        timeout: 5000,
+        maximumAge: 0,
       }
     )
   }, [initialCenter])
-  
-  // Obtenir la position de l'utilisateur au chargement
-  useEffect(() => {
-    getCurrentLocation()
-  }, [getCurrentLocation])
+
+  // Fonction pour réessayer la géolocalisation
+  const getCurrentLocation = () => {
+    if (!('geolocation' in navigator)) {
+      setLocationError('La géolocalisation n\'est pas supportée par votre navigateur')
+      return
+    }
+
+    setLocationLoading(true)
+    setLocationError(null)
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const lat = position.coords.latitude
+        const lng = position.coords.longitude
+        setUserLocation([lat, lng])
+        setLocationLoading(false)
+        setLocationError(null)
+      },
+      (error) => {
+        console.error('Erreur de géolocalisation:', error)
+        
+        let errorMessage = 'Impossible de récupérer votre position'
+        let showHelp = false
+        
+        switch (error.code) {
+          case error.PERMISSION_DENIED:
+            errorMessage = 'Permission de géolocalisation refusée. Veuillez autoriser l\'accès à votre position.'
+            showHelp = true
+            break
+          case error.POSITION_UNAVAILABLE:
+            errorMessage = 'Position indisponible. La carte affiche Paris par défaut.'
+            break
+          case error.TIMEOUT:
+            errorMessage = 'Délai d\'attente dépassé. La carte affiche Paris par défaut.'
+            break
+          default:
+            errorMessage = 'Erreur de géolocalisation. La carte affiche Paris par défaut.'
+        }
+        
+        setLocationError(errorMessage)
+        setShowPermissionHelp(showHelp)
+        setUserLocation(initialCenter || defaultCenter)
+        setLocationLoading(false)
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 5000,
+        maximumAge: 0,
+      }
+    )
+  }
 
   // Centre de la carte : position utilisateur ou centre initial ou Paris
   const mapCenter = userLocation || initialCenter || defaultCenter
