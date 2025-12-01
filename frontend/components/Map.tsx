@@ -35,6 +35,7 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null)
   const [locationLoading, setLocationLoading] = useState(true)
   const [locationError, setLocationError] = useState<string | null>(null)
+  const [showPermissionHelp, setShowPermissionHelp] = useState(false)
 
   // Position par défaut (Paris) si géolocalisation échoue
   const defaultCenter: [number, number] = [48.8566, 2.3522]
@@ -70,11 +71,13 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
         }
         
         let errorMessage = 'Impossible de récupérer votre position'
+        let showHelp = false
         
         // Gérer les différents codes d'erreur
         switch (error.code) {
           case error.PERMISSION_DENIED:
-            errorMessage = 'Permission de géolocalisation refusée. Veuillez autoriser l\'accès à votre position dans les paramètres de votre navigateur.'
+            errorMessage = 'Permission de géolocalisation refusée ou non demandée.'
+            showHelp = true
             break
           case error.POSITION_UNAVAILABLE:
             errorMessage = 'Position indisponible. Vérifiez que votre GPS est activé et que vous avez une bonne connexion réseau. La carte affiche Paris par défaut.'
@@ -87,6 +90,7 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
         }
         
         setLocationError(errorMessage)
+        setShowPermissionHelp(showHelp)
         // Utiliser le centre initial si fourni, sinon Paris
         setUserLocation(initialCenter || defaultCenter)
         setLocationLoading(false)
@@ -191,15 +195,34 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
             <div className="flex-1">
               <p className="text-sm font-medium text-gray-900 mb-1">Géolocalisation</p>
               <p className="text-xs text-gray-600 mb-3">{locationError}</p>
+              
+              {/* Instructions pour autoriser la permission */}
+              {showPermissionHelp && (
+                <div className="mb-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                  <p className="text-xs font-semibold text-blue-900 mb-2">Comment autoriser :</p>
+                  <ul className="text-xs text-blue-800 space-y-1 list-disc list-inside">
+                    <li>Cliquez sur l'icône <strong>🔒</strong> ou <strong>ℹ️</strong> dans la barre d'adresse</li>
+                    <li>Sélectionnez <strong>"Autoriser"</strong> pour la géolocalisation</li>
+                    <li>Ou allez dans <strong>Paramètres → Confidentialité → Géolocalisation</strong></li>
+                  </ul>
+                </div>
+              )}
+              
               <div className="flex space-x-2">
                 <button
-                  onClick={getCurrentLocation}
+                  onClick={() => {
+                    setShowPermissionHelp(false)
+                    getCurrentLocation()
+                  }}
                   className="flex-1 px-3 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-lg transition-colors duration-200"
                 >
                   Réessayer
                 </button>
                 <button
-                  onClick={() => setLocationError(null)}
+                  onClick={() => {
+                    setLocationError(null)
+                    setShowPermissionHelp(false)
+                  }}
                   className="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-lg transition-colors duration-200"
                   title="Fermer"
                 >
