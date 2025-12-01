@@ -1,0 +1,28 @@
+{
+  "name": "Plateforme de Gestion d'Incidents Urbains",
+  "short_name": "Incidents Urbains",
+  "description": "Une solution moderne et collaborative pour signaler, suivre et résoudre les problèmes urbains en temps réel",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#822B76",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["utilities", "productivity", "social"],
+  "lang": "fr-FR",
+  "dir": "ltr"
+}
+

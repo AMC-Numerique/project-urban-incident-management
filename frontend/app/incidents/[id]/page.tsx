@@ -9,6 +9,11 @@ import { Incident, IncidentStatus, UserRole } from '@/lib/types'
 import Navbar from '@/components/Navbar'
 import ValidationButtons from '@/components/ValidationButtons'
 import DuplicateAlert from '@/components/DuplicateAlert'
+import StructuredData from '@/components/StructuredData'
+import { generateIncidentStructuredData } from '@/lib/seo'
+
+// Note: Les metadata dynamiques sont gérées côté serveur via generateMetadata
+// dans un fichier séparé pour Next.js App Router
 
 const statusColors: Record<IncidentStatus, string> = {
   NOUVEAU: 'bg-danger-100 text-danger-800 border-danger-300',
@@ -66,9 +71,26 @@ export default function IncidentDetailPage() {
     )
   }
 
+  // Structured data JSON-LD pour l'incident
+  const incidentStructuredData = JSON.parse(
+    generateIncidentStructuredData({
+      id: incident.id,
+      title: incident.title,
+      description: incident.description,
+      type: incident.type,
+      latitude: incident.latitude,
+      longitude: incident.longitude,
+      address: incident.address,
+      createdAt: incident.createdAt,
+      status: incident.status,
+    })
+  );
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-      <Navbar />
+    <>
+      <StructuredData data={incidentStructuredData} />
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+        <Navbar />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {/* Breadcrumb */}
         <nav className="mb-6">

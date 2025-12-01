@@ -21,6 +21,11 @@ import {
   TrendingUpIcon,
   ShieldCheckIcon,
 } from '@/components/Icons';
+import StructuredData from '@/components/StructuredData';
+import {
+  generateOrganizationStructuredData,
+  generateWebSiteStructuredData,
+} from '@/lib/seo';
 
 /**
  * Landing page complète du projet
@@ -51,9 +56,17 @@ export default function LandingPage() {
     );
   }
 
+  // Structured data pour la page d'accueil
+  const structuredData = [
+    JSON.parse(generateOrganizationStructuredData()),
+    JSON.parse(generateWebSiteStructuredData()),
+  ];
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-primary-50">
-      {/* Hero Section */}
+    <>
+      <StructuredData data={structuredData} />
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-primary-50">
+        {/* Hero Section */}
       <section className="relative overflow-hidden pt-10 pb-24 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="text-center">

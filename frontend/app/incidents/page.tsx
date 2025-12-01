@@ -55,9 +55,14 @@ export default function IncidentsPage() {
   const incidents = incidentsData?.incidents || []
   const pagination = incidentsData?.pagination
 
+  // Structured data pour la page liste incidents
+  const structuredData = JSON.parse(generateWebSiteStructuredData());
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-      <Navbar />
+    <>
+      <StructuredData data={structuredData} />
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+        <Navbar />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {/* Header */}
         <div className="mb-6 sm:mb-8">

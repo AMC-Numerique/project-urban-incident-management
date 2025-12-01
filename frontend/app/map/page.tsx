@@ -8,6 +8,8 @@ import Link from 'next/link'
 import api from '@/lib/api'
 import { Incident, IncidentStatus } from '@/lib/types'
 import Navbar from '@/components/Navbar'
+import StructuredData from '@/components/StructuredData'
+import { generateWebSiteStructuredData } from '@/lib/seo'
 
 // Import dynamique de la carte pour éviter les erreurs SSR
 const MapComponent = dynamic(() => import('@/components/Map'), { ssr: false })
@@ -52,9 +54,14 @@ export default function MapPage() {
 
   const incidents = incidentsData || []
 
+  // Structured data pour la page carte
+  const structuredData = JSON.parse(generateWebSiteStructuredData());
+
   return (
-    <div className="h-screen flex flex-col bg-gray-50">
-      <Navbar />
+    <>
+      <StructuredData data={structuredData} />
+      <div className="h-screen flex flex-col bg-gray-50">
+        <Navbar />
       <div className="flex-1 relative overflow-hidden">
         {/* Carte */}
         <div className="absolute inset-0">
