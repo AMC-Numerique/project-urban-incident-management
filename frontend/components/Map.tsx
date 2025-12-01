@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import { Incident, IncidentStatus } from '@/lib/types'
@@ -16,23 +16,54 @@ L.Icon.Default.mergeOptions({
 interface MapProps {
   incidents: Incident[]
   onIncidentClick?: (incident: Incident) => void
+  initialCenter?: [number, number]
+  initialZoom?: number
 }
 
 // Composant pour centrer la carte
-function MapCenter({ center }: { center: [number, number] }) {
+function MapCenter({ center, zoom }: { center: [number, number]; zoom: number }) {
   const map = useMap()
   useEffect(() => {
-    map.setView(center, map.getZoom())
-  }, [map, center])
+    map.setView(center, zoom)
+  }, [map, center, zoom])
   return null
 }
 
-export default function Map({ incidents, onIncidentClick }: MapProps) {
+export default function Map({ incidents, onIncidentClick, initialCenter, initialZoom = 13 }: MapProps) {
   const mapRef = useRef<L.Map | null>(null)
+  const [userLocation, setUserLocation] = useState<[number, number] | null>(null)
+  const [locationLoading, setLocationLoading] = useState(true)
 
-  // Centrer la carte sur Paris par défaut
+  // Position par défaut (Paris) si géolocalisation échoue
   const defaultCenter: [number, number] = [48.8566, 2.3522]
-  const defaultZoom = 13
+  
+  // Obtenir la position de l'utilisateur
+  useEffect(() => {
+    if ('geolocation' in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation([position.coords.latitude, position.coords.longitude])
+          setLocationLoading(false)
+        },
+        () => {
+          // Si la géolocalisation échoue, utiliser le centre initial ou Paris
+          setUserLocation(initialCenter || defaultCenter)
+          setLocationLoading(false)
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 5000,
+          maximumAge: 0,
+        }
+      )
+    } else {
+      setUserLocation(initialCenter || defaultCenter)
+      setLocationLoading(false)
+    }
+  }, [initialCenter])
+
+  // Centre de la carte : position utilisateur ou centre initial ou Paris
+  const mapCenter = userLocation || initialCenter || defaultCenter
 
   // Couleur des marqueurs selon le statut
   const getMarkerColor = (status: IncidentStatus) => {
@@ -78,10 +109,22 @@ export default function Map({ incidents, onIncidentClick }: MapProps) {
     })
   }
 
+  // Afficher un loader pendant le chargement de la position
+  if (locationLoading) {
+    return (
+      <div className="h-full w-full flex items-center justify-center bg-gray-100">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary-200 border-t-primary-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Localisation en cours...</p>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <MapContainer
-      center={defaultCenter}
-      zoom={defaultZoom}
+      center={mapCenter}
+      zoom={initialZoom}
       style={{ height: '100%', width: '100%', zIndex: 0 }}
       ref={mapRef}
       zoomControl={true}
@@ -90,7 +133,35 @@ export default function Map({ incidents, onIncidentClick }: MapProps) {
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <MapCenter center={defaultCenter} />
+      <MapCenter center={mapCenter} zoom={initialZoom} />
+      
+      {/* Marqueur de position utilisateur */}
+      {userLocation && (
+        <Marker
+          position={userLocation}
+          icon={L.divIcon({
+            className: 'user-location-marker',
+            html: `
+              <div style="
+                background-color: #0ea5e9;
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                border: 4px solid white;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+              "></div>
+            `,
+            iconSize: [20, 20],
+            iconAnchor: [10, 10],
+          })}
+        >
+          <Popup>
+            <div className="p-2">
+              <p className="font-semibold text-primary-600">Votre position</p>
+            </div>
+          </Popup>
+        </Marker>
+      )}
       {incidents.map((incident) => (
         <Marker
           key={incident.id}
