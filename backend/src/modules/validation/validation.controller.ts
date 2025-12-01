@@ -30,16 +30,9 @@ class ValidationController {
       incidentId,
       data,
       req.userId,
-      req.anonymousToken
+      req.anonymousToken,
+      io
     );
-
-    // Émettre un événement WebSocket pour mise à jour en temps réel
-    if (io) {
-      io.emit('incident:validation-added', {
-        incidentId,
-        validation,
-      });
-    }
 
     res.status(201).json({
       success: true,

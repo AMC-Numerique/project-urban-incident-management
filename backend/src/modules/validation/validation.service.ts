@@ -89,6 +89,10 @@ class ValidationService {
    * Règles :
    * 1. Si priorité >= AUTO_VERIFY_THRESHOLD : passer en statut "A vérifier par un agent"
    * 2. Si priorité <= REVALIDATE_THRESHOLD : passer en statut "À revalider"
+   * 
+   * @param incidentId - ID de l'incident
+   * @param priority - Nouvelle priorité calculée
+   * @param io - Instance Socket.IO pour les mises à jour en temps réel (optionnel)
    */
   private async applyPriorityRules(incidentId: string, priority: number, io?: any) {
     const autoVerifyThreshold = await this.getThreshold(
@@ -154,12 +158,14 @@ class ValidationService {
    * @param data - Données de validation (type, commentaire)
    * @param userId - ID de l'utilisateur authentifié (optionnel)
    * @param anonymousToken - Token anonyme (optionnel si userId fourni)
+   * @param io - Instance Socket.IO pour les mises à jour en temps réel (optionnel)
    */
   async createOrUpdate(
     incidentId: string,
     data: CreateValidationInput,
     userId?: string,
-    anonymousToken?: string
+    anonymousToken?: string,
+    io?: any
   ) {
     // Validation des données
     const validated = createValidationSchema.parse(data);
@@ -231,7 +237,16 @@ class ValidationService {
     });
 
     // Appliquer les règles métier basées sur la priorité
-    await this.applyPriorityRules(incidentId, newPriority);
+    await this.applyPriorityRules(incidentId, newPriority, io);
+
+    // Émettre un événement WebSocket pour mise à jour en temps réel
+    if (io) {
+      io.to(`incident:${incidentId}`).emit('incident:validation-added', {
+        incidentId,
+        validation: validationWithRelations,
+        priority: newPriority,
+      });
+    }
 
     // Récupérer la validation complète avec les relations
     const validationWithRelations = await prisma.incidentValidation.findUnique({
@@ -254,6 +269,15 @@ class ValidationService {
         },
       },
     });
+
+    // Émettre l'événement WebSocket après avoir récupéré les relations complètes
+    if (io && validationWithRelations) {
+      io.to(`incident:${incidentId}`).emit('incident:validation-added', {
+        incidentId,
+        validation: validationWithRelations,
+        priority: newPriority,
+      });
+    }
 
     return validationWithRelations;
   }

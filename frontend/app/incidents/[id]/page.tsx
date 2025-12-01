@@ -7,6 +7,8 @@ import Link from 'next/link'
 import api from '@/lib/api'
 import { Incident, IncidentStatus, UserRole } from '@/lib/types'
 import Navbar from '@/components/Navbar'
+import ValidationButtons from '@/components/ValidationButtons'
+import DuplicateAlert from '@/components/DuplicateAlert'
 
 const statusColors: Record<IncidentStatus, string> = {
   NOUVEAU: 'bg-danger-100 text-danger-800 border-danger-300',
@@ -193,6 +195,43 @@ export default function IncidentDetailPage() {
               </div>
             </div>
           </div>
+
+          {/* Priorité */}
+          {incident.priority !== undefined && (
+            <div className="border-t border-gray-200 pt-6">
+              <h3 className="text-sm font-semibold text-gray-500 mb-2">Priorité communautaire</h3>
+              <div className="flex items-center space-x-2">
+                <span className={`text-lg font-bold ${
+                  incident.priority >= 5 ? 'text-green-600' :
+                  incident.priority <= -3 ? 'text-red-600' :
+                  'text-gray-600'
+                }`}>
+                  {incident.priority > 0 ? '+' : ''}{incident.priority}
+                </span>
+                <span className="text-sm text-gray-500">
+                  {incident.priority >= 5 ? '(Priorité élevée)' :
+                   incident.priority <= -3 ? '(Nécessite revalidation)' :
+                   '(Priorité normale)'}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Validation communautaire */}
+        <div className="mb-6">
+          <ValidationButtons
+            incidentId={incident.id}
+            onValidationChange={() => {
+              // Invalider les queries pour rafraîchir les données
+              window.location.reload();
+            }}
+          />
+        </div>
+
+        {/* Alertes de doublons */}
+        <div className="mb-6">
+          <DuplicateAlert incidentId={incident.id} />
         </div>
 
         {/* Commentaires */}

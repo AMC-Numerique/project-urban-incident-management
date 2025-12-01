@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { asyncHandler } from '../../shared/middleware/asyncHandler';
 import authService, { RegisterInput, LoginInput } from './auth.service';
 import { AuthRequest } from '../../shared/middleware/auth';
+import prisma from '../../shared/prisma';
 
 class AuthController {
   /**
@@ -69,9 +70,6 @@ class AuthController {
       });
       return;
     }
-
-    const { PrismaClient } = await import('@prisma/client');
-    const prisma = new PrismaClient();
 
     const user = await prisma.user.findUnique({
       where: { id: userId },
