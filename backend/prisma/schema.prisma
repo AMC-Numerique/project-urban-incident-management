@@ -1,0 +1,133 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CITIZEN
+  AGENT
+  ADMIN
+}
+
+enum IncidentStatus {
+  NOUVEAU
+  EN_TRAITEMENT
+  RESOLU
+  FERME
+}
+
+enum IncidentType {
+  NID_DE_POULE
+  LAMPADAIRE_CASSE
+  TAG
+  DEPOT_SAUVAGE
+  AUTRE
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  firstName String
+  lastName  String
+  role      UserRole @default(CITIZEN)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  createdIncidents Incident[] @relation("CreatedBy")
+  assignedIncidents Incident[] @relation("AssignedTo")
+  comments         Comment[]
+  auditLogs        AuditLog[]
+
+  @@map("users")
+}
+
+model Incident {
+  id          String         @id @default(uuid())
+  title       String
+  description String
+  type        IncidentType
+  status      IncidentStatus @default(NOUVEAU)
+  latitude    Float
+  longitude   Float
+  address     String?
+  images      String[]       @default([])
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  resolvedAt  DateTime?
+
+  // Relations
+  createdById String
+  createdBy   User   @relation("CreatedBy", fields: [createdById], references: [id])
+  
+  assignedToId String?
+  assignedTo   User?  @relation("AssignedTo", fields: [assignedToId], references: [id])
+
+  comments Comment[]
+  statusHistory StatusHistory[]
+
+  @@index([status])
+  @@index([type])
+  @@index([createdAt])
+  @@index([latitude, longitude])
+  @@map("incidents")
+}
+
+model Comment {
+  id         String   @id @default(uuid())
+  content    String
+  isInternal Boolean  @default(false) // true = commentaire interne (agents/admins uniquement)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  // Relations
+  incidentId String
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id])
+
+  @@map("comments")
+}
+
+model StatusHistory {
+  id         String         @id @default(uuid())
+  status     IncidentStatus
+  changedAt  DateTime       @default(now())
+  changedBy  String         // User ID qui a changé le statut
+
+  // Relations
+  incidentId String
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@map("status_history")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  action     String   // ex: "INCIDENT_ASSIGNED", "INCIDENT_STATUS_CHANGED"
+  entityType String   // ex: "Incident"
+  entityId   String
+  details    Json?    // Données supplémentaires
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  // Relations
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
