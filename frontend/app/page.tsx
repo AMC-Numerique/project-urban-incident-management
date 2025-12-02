@@ -26,6 +26,7 @@ import {
   generateOrganizationStructuredData,
   generateWebSiteStructuredData,
 } from '@/lib/seo';
+import { playSound } from '@/lib/sounds';
 
 /**
  * Landing page complète du projet
@@ -115,6 +116,7 @@ export default function LandingPage() {
               </button>
               <Link
                 href="/login"
+                onClick={() => playSound.click()}
                 className="px-8 py-4 bg-white text-primary-600 font-semibold rounded-xl shadow-md hover:shadow-lg border-2 border-primary-200 hover:border-primary-300 transition-all duration-300 text-lg"
               >
                 Se connecter
@@ -152,13 +154,20 @@ export default function LandingPage() {
                 sauvages, et bien plus encore.
               </p>
               <p className="text-gray-600 mb-4 leading-relaxed">
-                Grâce à un système de <strong>validation communautaire intelligent</strong>, la
+                Grâce à un système de <strong>validation communautaire intelligent (Crowd Checking)</strong>, la
                 communauté peut confirmer ou infirmer les incidents signalés, permettant d'améliorer
-                la qualité des signalements et de prioriser les interventions.
+                la qualité des signalements et de prioriser les interventions. Le système détecte
+                automatiquement les doublons et ajuste la priorité en temps réel.
+              </p>
+              <p className="text-gray-600 mb-4 leading-relaxed">
+                <strong>Authentification optionnelle</strong> : vous pouvez déclarer et suivre des incidents
+                sans créer de compte grâce à un système de tokens anonymes sécurisés. Vos incidents
+                peuvent être liés à votre compte si vous vous inscrivez ultérieurement.
               </p>
               <p className="text-gray-600 leading-relaxed">
                 Les équipes municipales peuvent suivre, assigner et gérer efficacement les incidents,
-                avec un tableau de bord en temps réel et des statistiques détaillées.
+                avec un tableau de bord en temps réel, des statistiques détaillées et des mises à jour
+                instantanées via WebSockets.
               </p>
             </div>
 
@@ -171,7 +180,8 @@ export default function LandingPage() {
                   <div>
                     <h4 className="font-semibold text-gray-900 mb-1">Signalement simple</h4>
                     <p className="text-gray-600 text-sm">
-                      Déclarez un incident en quelques clics, avec ou sans compte utilisateur
+                      Déclarez un incident en quelques clics, avec ou sans compte utilisateur.
+                      Géolocalisation automatique et interface intuitive avec retours sonores.
                     </p>
                   </div>
                 </div>
@@ -207,7 +217,21 @@ export default function LandingPage() {
                   <div>
                     <h4 className="font-semibold text-gray-900 mb-1">Détection de doublons</h4>
                     <p className="text-gray-600 text-sm">
-                      Système intelligent détectant automatiquement les incidents similaires
+                      Système intelligent détectant automatiquement les incidents similaires par
+                      géolocalisation et analyse textuelle. Suggestions de fusion automatiques.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start space-x-4">
+                  <div className="flex-shrink-0 w-12 h-12 bg-primary-600 rounded-lg flex items-center justify-center text-white">
+                    <ShieldCheckIcon className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-gray-900 mb-1">Authentification optionnelle</h4>
+                    <p className="text-gray-600 text-sm">
+                      Utilisez la plateforme sans compte grâce aux tokens anonymes sécurisés.
+                      Vos incidents peuvent être liés à votre compte ultérieurement.
                     </p>
                   </div>
                 </div>
@@ -307,6 +331,14 @@ export default function LandingPage() {
                 <li className="flex items-center">
                   <span className="text-primary-600 mr-2">•</span>
                   <strong>Socket.IO Client</strong> pour le temps réel
+                </li>
+                <li className="flex items-center">
+                  <span className="text-primary-600 mr-2">•</span>
+                  <strong>Web Audio API</strong> pour les retours sonores
+                </li>
+                <li className="flex items-center">
+                  <span className="text-primary-600 mr-2">•</span>
+                  <strong>SEO optimisé</strong> avec structured data
                 </li>
               </ul>
             </div>
@@ -420,6 +452,18 @@ export default function LandingPage() {
                 description: 'Fonctionnement hors ligne avec synchronisation automatique lors de la reconnexion',
                 color: 'text-pink-600',
               },
+              {
+                icon: ShieldCheckIcon,
+                title: 'Authentification Optionnelle',
+                description: 'Utilisez la plateforme sans compte grâce aux tokens anonymes sécurisés',
+                color: 'text-cyan-600',
+              },
+              {
+                icon: BellIcon,
+                title: 'Retours Sonores',
+                description: 'Système de sons interactifs pour améliorer l\'expérience utilisateur (Web Audio API)',
+                color: 'text-amber-600',
+              },
             ].map((feature, index) => {
               const IconComponent = feature.icon;
               return (
@@ -532,10 +576,86 @@ export default function LandingPage() {
                 <div className="border-l-4 border-green-500 pl-4">
                   <h4 className="font-semibold text-gray-900 mb-1">Support Anonyme</h4>
                   <p className="text-gray-600 text-sm">
-                    Les utilisateurs non connectés peuvent valider avec un token anonyme unique
+                    Les utilisateurs non connectés peuvent valider avec un token anonyme unique (UUID v4).
+                    Les incidents anonymes peuvent être liés à un compte ultérieurement.
+                  </p>
+                </div>
+                <div className="border-l-4 border-purple-500 pl-4">
+                  <h4 className="font-semibold text-gray-900 mb-1">Détection Intelligente</h4>
+                  <p className="text-gray-600 text-sm">
+                    Algorithme de détection de doublons basé sur la distance géographique (rayon de 100m)
+                    et la similarité textuelle (cosine similarity). Suggestions de fusion automatiques.
                   </p>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section Expérience Utilisateur */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
+              Expérience Utilisateur Moderne
+            </h2>
+            <div className="w-24 h-1 bg-gradient-to-r from-primary-500 to-primary-700 mx-auto rounded-full"></div>
+            <p className="text-gray-600 mt-4 max-w-2xl mx-auto">
+              Une interface soignée avec des retours visuels et sonores pour une expérience optimale
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="bg-gradient-to-br from-primary-50 to-white rounded-xl p-6 shadow-md border border-primary-100">
+              <div className="w-12 h-12 bg-primary-600 rounded-lg flex items-center justify-center mb-4">
+                <BellIcon className="w-6 h-6 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">Retours Sonores</h3>
+              <p className="text-gray-600 text-sm mb-3">
+                Système de sons interactifs générés avec Web Audio API pour chaque action :
+              </p>
+              <ul className="text-gray-600 text-sm space-y-1">
+                <li>• Sons de clics et interactions</li>
+                <li>• Confirmations de succès</li>
+                <li>• Alertes d'erreurs</li>
+                <li>• Notifications importantes</li>
+                <li>• Validation d'incidents (accord musical)</li>
+              </ul>
+            </div>
+
+            <div className="bg-gradient-to-br from-blue-50 to-white rounded-xl p-6 shadow-md border border-blue-100">
+              <div className="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mb-4">
+                <SearchIcon className="w-6 h-6 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">SEO Optimisé</h3>
+              <p className="text-gray-600 text-sm mb-3">
+                Optimisation complète pour les moteurs de recherche :
+              </p>
+              <ul className="text-gray-600 text-sm space-y-1">
+                <li>• Meta tags dynamiques</li>
+                <li>• Open Graph et Twitter Cards</li>
+                <li>• Structured data JSON-LD</li>
+                <li>• Sitemap.xml dynamique</li>
+                <li>• Robots.txt configuré</li>
+              </ul>
+            </div>
+
+            <div className="bg-gradient-to-br from-green-50 to-white rounded-xl p-6 shadow-md border border-green-100">
+              <div className="w-12 h-12 bg-green-600 rounded-lg flex items-center justify-center mb-4">
+                <DeviceMobileIcon className="w-6 h-6 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">Design Responsive</h3>
+              <p className="text-gray-600 text-sm mb-3">
+                Interface adaptée à tous les appareils :
+              </p>
+              <ul className="text-gray-600 text-sm space-y-1">
+                <li>• Mobile-first design</li>
+                <li>• Navigation tactile optimisée</li>
+                <li>• Cartes interactives adaptatives</li>
+                <li>• Menus déroulants intuitifs</li>
+                <li>• Animations fluides</li>
+              </ul>
             </div>
           </div>
         </div>
@@ -589,12 +709,20 @@ export default function LandingPage() {
                     Inscription
                   </Link>
                 </li>
+                <li>
+                  <Link href="/incidents" className="hover:text-primary-400 transition-colors">
+                    Liste des incidents
+                  </Link>
+                </li>
               </ul>
             </div>
             <div>
               <h3 className="text-white font-bold text-lg mb-4">Technologies</h3>
-              <p className="text-gray-400 text-sm">
+              <p className="text-gray-400 text-sm mb-2">
                 Next.js • React • TypeScript • Node.js • Express • PostgreSQL • Prisma • Socket.IO
+              </p>
+              <p className="text-gray-400 text-sm">
+                Web Audio API • Leaflet • React Query • Service Worker • IndexedDB • Zod • Winston
               </p>
             </div>
           </div>
