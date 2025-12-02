@@ -270,6 +270,7 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
                 </button>
                 <button
                   onClick={() => {
+                    playSound.close()
                     setLocationError(null)
                     setShowPermissionHelp(false)
                   }}
