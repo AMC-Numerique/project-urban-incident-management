@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import api from '@/lib/api'
+import { playSound } from '@/lib/sounds'
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -18,6 +19,7 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    playSound.submit()
     setError('')
     setLoading(true)
 
@@ -42,9 +44,11 @@ export default function RegisterPage() {
         console.error('Erreur lors de la liaison des incidents:', error)
       }
 
+      playSound.success()
       // Rediriger
       router.push('/map')
     } catch (err: any) {
+      playSound.error()
       setError(err.response?.data?.error?.message || 'Erreur lors de l\'inscription')
     } finally {
       setLoading(false)

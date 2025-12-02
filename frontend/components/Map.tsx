@@ -5,6 +5,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import { Incident, IncidentStatus } from '@/lib/types'
 import ZoomControls from './ZoomControls'
+import { playSound } from '@/lib/sounds'
 
 // Fix pour les icônes Leaflet avec Next.js
 delete (L.Icon.Default.prototype as any)._getIconUrl
@@ -259,6 +260,7 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
               <div className="flex space-x-2">
                 <button
                   onClick={() => {
+                    playSound.click()
                     setShowPermissionHelp(false)
                     getCurrentLocation()
                   }}
@@ -289,6 +291,7 @@ export default function Map({ incidents, onIncidentClick, initialCenter, initial
         <div className="absolute top-4 right-4 z-[1000]">
           <button
             onClick={() => {
+              playSound.click()
               if (mapRef.current) {
                 mapRef.current.setView(userLocation, initialZoom)
               }

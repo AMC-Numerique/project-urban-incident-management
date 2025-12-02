@@ -41,9 +41,10 @@ export default function LandingPage() {
     setMounted(true);
   }, []);
 
-  const handleDiscover = () => {
-    router.push('/map');
-  };
+      const handleDiscover = () => {
+        playSound.click()
+        router.push('/map');
+      };
 
   if (!mounted) {
     return (

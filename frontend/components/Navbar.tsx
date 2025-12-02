@@ -4,6 +4,7 @@ import { useRouter, usePathname } from 'next/navigation'
 import { useEffect, useState, useRef } from 'react'
 import { User, UserRole } from '@/lib/types'
 import Link from 'next/link'
+import { playSound } from '@/lib/sounds'
 
 export default function Navbar() {
   const router = useRouter()
@@ -38,6 +39,7 @@ export default function Navbar() {
   }, [userMenuOpen])
 
   const handleLogout = () => {
+    playSound.click()
     localStorage.removeItem('accessToken')
     localStorage.removeItem('refreshToken')
     localStorage.removeItem('user')
@@ -140,7 +142,14 @@ export default function Navbar() {
             {user ? (
               <div className="relative" ref={userMenuRef}>
                 <button
-                  onClick={() => setUserMenuOpen(!userMenuOpen)}
+                  onClick={() => {
+                    if (!userMenuOpen) {
+                      playSound.open()
+                    } else {
+                      playSound.close()
+                    }
+                    setUserMenuOpen(!userMenuOpen)
+                  }}
                   className="flex items-center space-x-3 px-4 py-2 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                 >
                   <div className="w-8 h-8 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center">
@@ -200,7 +209,15 @@ export default function Navbar() {
           {/* Menu mobile button */}
           <div className="md:hidden flex items-center">
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              onClick={() => {
+                playSound.click()
+                if (!mobileMenuOpen) {
+                  playSound.open()
+                } else {
+                  playSound.close()
+                }
+                setMobileMenuOpen(!mobileMenuOpen)
+              }}
               className="inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:text-primary-600 hover:bg-gray-100 focus:outline-none"
             >
               <svg

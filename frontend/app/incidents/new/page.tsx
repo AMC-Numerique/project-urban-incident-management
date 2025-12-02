@@ -8,6 +8,7 @@ import { IncidentType } from '@/lib/types'
 import Navbar from '@/components/Navbar'
 import StructuredData from '@/components/StructuredData'
 import { generateWebSiteStructuredData } from '@/lib/seo'
+import { playSound } from '@/lib/sounds'
 
 const typeOptions = [
   { value: IncidentType.NID_DE_POULE, label: 'Nid de poule', icon: '🕳️', color: 'bg-orange-100 text-orange-800' },
@@ -70,13 +71,16 @@ export default function NewIncidentPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    playSound.submit()
     setError('')
     setLoading(true)
 
     try {
       await api.post('/incidents', formData)
+      playSound.success()
       router.push('/map')
     } catch (err: any) {
+      playSound.error()
       setError(err.response?.data?.error?.message || 'Erreur lors de la création de l\'incident')
     } finally {
       setLoading(false)

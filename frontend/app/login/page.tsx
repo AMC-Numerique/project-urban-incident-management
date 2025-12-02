@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import api from '@/lib/api'
+import { playSound } from '@/lib/sounds'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -14,6 +15,7 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    playSound.submit()
     setError('')
     setLoading(true)
 
@@ -38,6 +40,7 @@ export default function LoginPage() {
         console.error('Erreur lors de la liaison des incidents:', error)
       }
 
+      playSound.success()
       // Rediriger selon le rôle
       if (user.role === 'CITIZEN') {
         router.push('/map')
@@ -45,6 +48,7 @@ export default function LoginPage() {
         router.push('/dashboard')
       }
     } catch (err: any) {
+      playSound.error()
       setError(err.response?.data?.error?.message || 'Erreur de connexion')
     } finally {
       setLoading(false)

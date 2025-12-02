@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { ValidationType, IncidentValidation, ValidationStatistics } from '@/lib/types';
 import { getAnonymousToken } from '@/lib/anonymousToken';
+import { playSound } from '@/lib/sounds';
 
 interface ValidationButtonsProps {
   incidentId: string;
@@ -58,7 +59,13 @@ export default function ValidationButtons({ incidentId, onValidationChange }: Va
       const response = await api.post(`/incidents/${incidentId}/validate`, data);
       return response.data.data as IncidentValidation;
     },
-    onSuccess: () => {
+    onSuccess: (_, type) => {
+      // Jouer un son selon le type de validation
+      if (type === ValidationType.CONFIRMED) {
+        playSound.validate();
+      } else {
+        playSound.deny();
+      }
       queryClient.invalidateQueries({ queryKey: ['incident-validations', incidentId] });
       queryClient.invalidateQueries({ queryKey: ['my-validation', incidentId] });
       queryClient.invalidateQueries({ queryKey: ['incidents'] });
@@ -75,6 +82,7 @@ export default function ValidationButtons({ incidentId, onValidationChange }: Va
       await api.delete(`/validations/${myValidation.id}`);
     },
     onSuccess: () => {
+      playSound.delete();
       queryClient.invalidateQueries({ queryKey: ['incident-validations', incidentId] });
       queryClient.invalidateQueries({ queryKey: ['my-validation', incidentId] });
       queryClient.invalidateQueries({ queryKey: ['incidents'] });
@@ -83,10 +91,12 @@ export default function ValidationButtons({ incidentId, onValidationChange }: Va
   });
 
   const handleValidate = (type: ValidationType) => {
+    playSound.click();
     validateMutation.mutate(type);
   };
 
   const handleRemoveValidation = () => {
+    playSound.click();
     if (confirm('Voulez-vous retirer votre validation ?')) {
       deleteValidationMutation.mutate();
     }

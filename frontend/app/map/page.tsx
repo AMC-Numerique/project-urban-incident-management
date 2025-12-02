@@ -10,6 +10,7 @@ import { Incident, IncidentStatus } from '@/lib/types'
 import Navbar from '@/components/Navbar'
 import StructuredData from '@/components/StructuredData'
 import { generateWebSiteStructuredData } from '@/lib/seo'
+import { playSound } from '@/lib/sounds'
 
 // Import dynamique de la carte pour éviter les erreurs SSR
 const MapComponent = dynamic(() => import('@/components/Map'), { ssr: false })
@@ -75,7 +76,15 @@ export default function MapPage() {
         <div className="absolute top-4 left-4 z-10 flex flex-col space-y-2">
           {/* Bouton liste */}
           <button
-            onClick={() => setShowList(!showList)}
+            onClick={() => {
+              playSound.click()
+              if (!showList) {
+                playSound.open()
+              } else {
+                playSound.close()
+              }
+              setShowList(!showList)
+            }}
             className="bg-white rounded-lg shadow-lg p-3 hover:shadow-xl transition-shadow duration-200"
           >
             <svg className="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -101,7 +110,10 @@ export default function MapPage() {
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-bold text-gray-900">Incidents ({incidents.length})</h2>
                 <button
-                  onClick={() => setShowList(false)}
+                  onClick={() => {
+                    playSound.close()
+                    setShowList(false)
+                  }}
                   className="text-gray-500 hover:text-gray-700"
                 >
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -120,6 +132,7 @@ export default function MapPage() {
                   <div
                     key={incident.id}
                     onClick={() => {
+                      playSound.click()
                       setSelectedIncident(incident)
                       setShowList(false)
                     }}
@@ -150,7 +163,10 @@ export default function MapPage() {
               <div className="flex items-start justify-between mb-4">
                 <h3 className="text-xl font-bold text-gray-900 flex-1">{selectedIncident.title}</h3>
                 <button
-                  onClick={() => setSelectedIncident(null)}
+                  onClick={() => {
+                    playSound.close()
+                    setSelectedIncident(null)
+                  }}
                   className="text-gray-400 hover:text-gray-600 transition-colors"
                 >
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

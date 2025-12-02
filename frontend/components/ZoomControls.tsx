@@ -1,6 +1,7 @@
 'use client'
 
 import { useMap } from 'react-leaflet'
+import { playSound } from '@/lib/sounds'
 
 /**
  * Composant de contrôles de zoom personnalisés
@@ -12,10 +13,12 @@ export default function ZoomControls() {
   const map = useMap()
 
   const handleZoomIn = () => {
+    playSound.click()
     map.zoomIn()
   }
 
   const handleZoomOut = () => {
+    playSound.click()
     map.zoomOut()
   }
 
